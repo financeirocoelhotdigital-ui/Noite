@@ -1,7 +1,6 @@
-import { GoogleGenAI, Type, FunctionDeclaration } from "@google/genai";
+import { generateContentServer, Type } from "./geminiClient";
+import type { FunctionDeclaration } from "@google/genai";
 import { Transaction, UserProfile, AIMode, Receivable, Debtor, ReceivableRisk, CollectionPriority, ReliabilityLevel, FamilyMember, DependencyAnalysis, FamilyIncome, FamilyGoal, FamilyFinancialAnalysis, FinancialEvent, Reminder, Account, Goal, Debt, Budget, CashFlowPoint, StrategicInsight, UserEvent } from "../types";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 function handleAIError(error: any, context: string) {
   const errorMessage = error?.message || "";
@@ -9,11 +8,20 @@ function handleAIError(error: any, context: string) {
     console.warn(`AI Quota Exceeded (${context}): Skipping request.`);
     return true;
   }
-  if (errorMessage.includes("Rpc failed") || errorMessage.includes("500") || errorMessage.includes("xhr error")) {
-    console.warn(`AI Service Unstable (${context}): Transient network error.`);
+  if (
+    errorMessage.includes("Rpc failed") || 
+    errorMessage.includes("500") || 
+    errorMessage.includes("502") || 
+    errorMessage.includes("503") || 
+    errorMessage.includes("xhr error") ||
+    errorMessage.includes("Failed to fetch") ||
+    errorMessage.includes("NetworkError") ||
+    errorMessage.includes("fetch")
+  ) {
+    console.warn(`AI Service Transient Notice (${context}): ${errorMessage || "Network connection transient failure"}`);
     return true;
   }
-  console.error(`AI Critical Error (${context}):`, error);
+  console.warn(`AI Service Warning (${context}):`, errorMessage || error);
   return false;
 }
 
@@ -173,8 +181,8 @@ export async function generateStrategicInsights(
 
   let text = "";
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json"
@@ -238,8 +246,8 @@ export async function getFinancialDiagnosis(
   };
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json"
@@ -275,73 +283,143 @@ export async function getAIResponse(
   userMessage: string,
   history: { role: "user" | "model"; parts: { text: string }[] }[] = []
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTIONS[mode as keyof typeof SYSTEM_INSTRUCTIONS] || SYSTEM_INSTRUCTIONS.copiloto,
-      tools: mode === "copiloto" ? tools : undefined,
-    },
-    contents: [
-      ...history,
-      {
-        role: "user",
-        parts: [
-          {
-            text: `CONTEXTO FINANCEIRO ATUAL:
-            Perfil: ${JSON.stringify(userProfile)}
-            Saldo Total: ${data.accounts.reduce((acc, a) => acc + a.balance, 0)}
-            Contas: ${JSON.stringify(data.accounts.map(a => ({ name: a.name, balance: a.balance, type: a.type })))}
-            Metas: ${JSON.stringify(data.goals.map(g => ({ name: g.name, target: g.targetValue, current: g.currentValue, deadline: g.deadline })))}
-            Dívidas: ${JSON.stringify(data.debts.map(d => ({ name: d.name, remaining: d.remainingValue, interest: d.interestRate })))}
-            Orçamento: ${JSON.stringify(data.budget || [])}
-            Diagnóstico Atual: ${JSON.stringify(data.diagnosis || {})}
-            Insígnias Conquistadas: ${JSON.stringify(data.badges || [])}
-            Planejamento de Vida: ${JSON.stringify(data.lifePlan || {})}
-            Família: ${JSON.stringify(data.family || [])}
-            Patrimônio: ${JSON.stringify(data.wealth || [])}
-            Assinaturas Mensais: ${JSON.stringify(data.subscriptions.map(s => ({ name: s.name, value: s.value })))}
-            Transações Recentes (últimas 50): ${JSON.stringify(data.transactions.slice(0, 50).map(t => ({ desc: t.title || t.establishment, val: t.value, type: t.type, cat: t.category, date: t.date })))}
-            
-            RESUMO DE GASTOS POR CATEGORIA (Mês Atual): ${JSON.stringify(
-              data.transactions
-                .filter(t => t.type === "expense" && new Date(t.date).getMonth() === new Date().getMonth() && new Date(t.date).getFullYear() === new Date().getFullYear())
-                .reduce((acc: any, t) => {
-                  acc[t.category] = (acc[t.category] || 0) + t.value;
-                  return acc;
-                }, {})
-            )}
-            RESUMO DE GASTOS POR CATEGORIA (Mês Anterior): ${JSON.stringify(
-              data.transactions
-                .filter(t => {
-                  const d = new Date(t.date);
-                  const now = new Date();
-                  const prevMonth = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
-                  const prevYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
-                  return t.type === "expense" && d.getMonth() === prevMonth && d.getFullYear() === prevYear;
-                })
-                .reduce((acc: any, t) => {
-                  acc[t.category] = (acc[t.category] || 0) + t.value;
-                  return acc;
-                }, {})
-            )}
-            
-            MENSAGEM DO USUÁRIO: ${userMessage}`
-          }
-        ]
-      }
-    ]
-  });
+  try {
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTIONS[mode as keyof typeof SYSTEM_INSTRUCTIONS] || SYSTEM_INSTRUCTIONS.copiloto,
+        tools: mode === "copiloto" ? tools : undefined,
+      },
+      contents: [
+        ...history,
+        {
+          role: "user",
+          parts: [
+            {
+              text: `CONTEXTO FINANCEIRO ATUAL:
+              Perfil: ${JSON.stringify(userProfile)}
+              Saldo Total: ${data.accounts.reduce((acc, a) => acc + a.balance, 0)}
+              Contas: ${JSON.stringify(data.accounts.map(a => ({ name: a.name, balance: a.balance, type: a.type })))}
+              Metas: ${JSON.stringify(data.goals.map(g => ({ name: g.name, target: g.targetValue, current: g.currentValue, deadline: g.deadline })))}
+              Dívidas: ${JSON.stringify(data.debts.map(d => ({ name: d.name, remaining: d.remainingValue, interest: d.interestRate })))}
+              Orçamento: ${JSON.stringify(data.budget || [])}
+              Diagnóstico Atual: ${JSON.stringify(data.diagnosis || {})}
+              Insígnias Conquistadas: ${JSON.stringify(data.badges || [])}
+              Planejamento de Vida: ${JSON.stringify(data.lifePlan || {})}
+              Família: ${JSON.stringify(data.family || [])}
+              Patrimônio: ${JSON.stringify(data.wealth || [])}
+              Assinaturas Mensais: ${JSON.stringify(data.subscriptions.map(s => ({ name: s.name, value: s.value })))}
+              Transações Recentes (últimas 50): ${JSON.stringify(data.transactions.slice(0, 50).map(t => ({ desc: t.title || t.establishment, val: t.value, type: t.type, cat: t.category, date: t.date })))}
+              
+              RESUMO DE GASTOS POR CATEGORIA (Mês Atual): ${JSON.stringify(
+                data.transactions
+                  .filter(t => t.type === "expense" && new Date(t.date).getMonth() === new Date().getMonth() && new Date(t.date).getFullYear() === new Date().getFullYear())
+                  .reduce((acc: any, t) => {
+                    acc[t.category] = (acc[t.category] || 0) + t.value;
+                    return acc;
+                  }, {})
+              )}
+              RESUMO DE GASTOS POR CATEGORIA (Mês Anterior): ${JSON.stringify(
+                data.transactions
+                  .filter(t => {
+                    const d = new Date(t.date);
+                    const now = new Date();
+                    const prevMonth = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+                    const prevYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+                    return t.type === "expense" && d.getMonth() === prevMonth && d.getFullYear() === prevYear;
+                  })
+                  .reduce((acc: any, t) => {
+                    acc[t.category] = (acc[t.category] || 0) + t.value;
+                    return acc;
+                  }, {})
+              )}
+              
+              MENSAGEM DO USUÁRIO: ${userMessage}`
+            }
+          ]
+        }
+      ]
+    });
 
-  const response = await model;
-  
-  if (!response.text && !response.functionCalls) {
-    throw new Error("Resposta da IA vazia ou inválida.");
+    if (!response.text && !response.functionCalls) {
+      throw new Error("Resposta da IA vazia ou inválida.");
+    }
+
+    return {
+      text: response.text,
+      functionCalls: response.functionCalls
+    };
+  } catch (error) {
+    handleAIError(error, "Copiloto Response");
+    const localFallbackText = generateLocalCopilotResponse(userMessage, data, userProfile);
+    return {
+      text: localFallbackText
+    };
+  }
+}
+
+function generateLocalCopilotResponse(
+  userMessage: string,
+  data: any,
+  userProfile: any
+): string {
+  const query = (userMessage || "").toLowerCase();
+  const accounts = data?.accounts || [];
+  const transactions = data?.transactions || [];
+  const debts = data?.debts || [];
+  const goals = data?.goals || [];
+
+  const totalBalance = accounts.reduce((acc: number, a: any) => acc + (a.balance || 0), 0);
+  const now = new Date();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const remainingDays = Math.max(1, daysInMonth - now.getDate());
+
+  const currentMonthExpenses = transactions
+    .filter((t: any) => t.type === "expense" && new Date(t.date).getMonth() === now.getMonth() && new Date(t.date).getFullYear() === now.getFullYear())
+    .reduce((acc: number, t: any) => acc + (t.value || 0), 0);
+
+  const currentMonthIncomes = transactions
+    .filter((t: any) => t.type === "income" && new Date(t.date).getMonth() === now.getMonth() && new Date(t.date).getFullYear() === now.getFullYear())
+    .reduce((acc: number, t: any) => acc + (t.value || 0), 0);
+
+  const totalDebts = debts.filter((d: any) => d.status === "ativa").reduce((acc: number, d: any) => acc + (d.remainingValue || 0), 0);
+
+  const expensesByCategory: Record<string, number> = {};
+  transactions
+    .filter((t: any) => t.type === "expense" && new Date(t.date).getMonth() === now.getMonth())
+    .forEach((t: any) => {
+      const cat = t.category || "Outros";
+      expensesByCategory[cat] = (expensesByCategory[cat] || 0) + (t.value || 0);
+    });
+  const topCategories = Object.entries(expensesByCategory).sort((a, b) => b[1] - a[1]);
+
+  if (query.includes("quanto posso gastar") || query.includes("gastar hoje") || query.includes("limite diario")) {
+    const safeDaily = Math.max(0, (totalBalance - (totalDebts > 0 ? totalDebts * 0.1 : 0)) / remainingDays);
+    return `### 💡 Limite de Gasto Sugerido para Hoje\n\n- **Saldo total em contas:** R$ ${totalBalance.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Dias restantes no mês:** ${remainingDays} dias\n- **Valor seguro diário:** **R$ ${safeDaily.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}**\n\n> **Dica do Copiloto:** Mantendo seus gastos médios dentro desse valor diário, você fecha o mês com saldo positivo e sem comprometer suas reservas!`;
   }
 
-  return {
-    text: response.text,
-    functionCalls: response.functionCalls
-  };
+  if (query.includes("gastando muito") || query.includes("gasto muito") || query.includes("estou gastando")) {
+    const isSpendingHigh = currentMonthExpenses > currentMonthIncomes && currentMonthIncomes > 0;
+    const topCatText = topCategories.length > 0 
+      ? `A sua maior despesa deste mês é **${topCategories[0][0]}** (R$ ${topCategories[0][1].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}).` 
+      : "Você ainda não possui muitas despesas registradas este mês.";
+
+    return `### 📊 Análise do Seu Ritmo de Gastos\n\n- **Receitas este mês:** R$ ${currentMonthIncomes.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Despesas este mês:** R$ ${currentMonthExpenses.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Balanço líquido:** R$ ${(currentMonthIncomes - currentMonthExpenses).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n\n${topCatText}\n\n${isSpendingHigh ? "⚠️ **Atenção:** Suas despesas do mês superaram suas receitas até o momento. Recomendamos segurar gastos não essenciais nas próximas semanas." : "✅ **Boa notícia:** Suas despesas estão controladas e abaixo das receitas deste mês!"}`;
+  }
+
+  if (query.includes("divida") || query.includes("dividas") || query.includes("sair das dívidas")) {
+    if (totalDebts === 0) {
+      return `### 🛡️ Situação de Dívidas\n\nParabéns! Você **não possui dívidas ativas registradas** no sistema! 🎉\n\nO próximo passo ideal é focar na formação da sua **Reserva de Emergência** e começar a investir em metas de médio/longo prazo.`;
+    }
+    return `### 🎯 Plano Estratégico para Quitar Dívidas\n\n- **Total em dívidas ativas:** R$ ${totalDebts.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Quantidade de dívidas:** ${debts.filter((d: any) => d.status === "ativa").length}\n\n**Passo a passo recomendado:**\n1. **Método Avalanche:** Priorize quitar primeiro a dívida com maior taxa de juros para estancar os custos financeiros.\n2. **Renegociação:** Entre em contato com credores para descontos em pagamentos à vista.\n3. **Corte temporário:** Reduza 15% a 20% das despesas não essenciais deste mês e direcione a diferença diretamente para amortização.`;
+  }
+
+  if (query.includes("resumo") || query.includes("resumo deste mês") || query.includes("balanço")) {
+    const topList = topCategories.slice(0, 3).map(([c, v]) => `- **${c}:** R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`).join("\n");
+    return `### 📑 Resumo Financeiro do Mês\n\n- **Receitas Totais:** R$ ${currentMonthIncomes.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Despesas Totais:** R$ ${currentMonthExpenses.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Saldo Restante:** R$ ${(currentMonthIncomes - currentMonthExpenses).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Saldo em Contas:** R$ ${totalBalance.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n\n**Principais Categorias de Gastos:**\n${topList || "Nenhuma despesa expressiva registrada."}\n\n- **Metas ativas:** ${goals.length} metas configuradas.`;
+  }
+
+  return `### 💡 Análise do Copiloto Financeiro\n\nAnalisei seus dados em tempo real:\n- **Saldo Geral:** R$ ${totalBalance.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Receitas (Mês):** R$ ${currentMonthIncomes.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Despesas (Mês):** R$ ${currentMonthExpenses.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n- **Dívidas Ativas:** R$ ${totalDebts.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}\n\nVocê pode clicar nos botões rápidos abaixo ou me perguntar sobre seus gastos, limites e dívidas!`;
 }
 
 export async function analyzeDebtUrgency(
@@ -361,8 +439,8 @@ export async function analyzeDebtUrgency(
   };
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       config: {
         systemInstruction: `Você é um Especialista em Recuperação de Crédito e Planejamento Financeiro de elite. 
         Sua tarefa é analisar uma dívida específica e determinar o grau de URGÊNCIA, a PRIORIDADE de pagamento e o RISCO.
@@ -440,8 +518,8 @@ export async function generateDebtPaymentStrategy(
   };
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       config: {
         systemInstruction: `Você é um Estrategista Financeiro especializado em quitação de dívidas. 
         Sua tarefa é analisar a lista de dívidas do usuário e propor uma estratégia otimizada de pagamento, comparando os métodos Avalanche e Bola de Neve.
@@ -501,154 +579,159 @@ export async function analyzeFinancialProtection(
     riskTolerance: string;
   }
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Especialista em Gestão de Riscos e Segurança Financeira. 
-      Sua tarefa é analisar a Proteção Financeira do usuário e gerar alertas e recomendações.
-      
-      Critérios:
-      1. Reserva vs Custo de Vida: Ter menos de 3 meses é risco.
-      2. Dívidas: Dívidas altas reduzem a segurança.
-      3. Dependência: Mais dependentes exigem reserva maior.
-      4. Tipo de Renda: Renda variável exige reserva de 12 meses.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "securityLevel": "critico" | "risco" | "estavel" | "seguro",
-        "score": number (0-100),
-        "alerts": string[],
-        "recommendations": string[],
-        "crisisAnalysis": "Análise de quanto tempo o usuário sobreviveria em crise total"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Dados de Proteção: ${JSON.stringify(data)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    securityLevel: "risco",
+    score: 50,
+    alerts: ["Não foi possível realizar a análise completa."],
+    recommendations: ["Mantenha sua reserva em liquidez diária."],
+    crisisAnalysis: "Sua reserva atual cobre aproximadamente 3 meses de gastos essenciais."
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Especialista em Gestão de Riscos e Segurança Financeira. 
+        Sua tarefa é analisar a Proteção Financeira do usuário e gerar alertas e recomendações.
+        
+        Critérios:
+        1. Reserva vs Custo de Vida: Ter menos de 3 meses é risco.
+        2. Dívidas: Dívidas altas reduzem a segurança.
+        3. Dependência: Mais dependentes exigem reserva maior.
+        4. Tipo de Renda: Renda variável exige reserva de 12 meses.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "securityLevel": "critico" | "risco" | "estavel" | "seguro",
+          "score": number (0-100),
+          "alerts": string[],
+          "recommendations": string[],
+          "crisisAnalysis": "Análise de quanto tempo o usuário sobreviveria em crise total"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Dados de Proteção: ${JSON.stringify(data)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Financial Protection");
   } catch (e) {
-    return {
-      securityLevel: "risco",
-      score: 50,
-      alerts: ["Não foi possível realizar a análise completa."],
-      recommendations: ["Mantenha sua reserva em liquidez diária."],
-      crisisAnalysis: "Sua reserva atual cobre aproximadamente 3 meses de gastos essenciais."
-    };
+    handleAIError(e, "Financial Protection");
+    return fallback;
   }
 }
 
 export async function analyzeReceivableRisk(receivable: Receivable, debtor?: Debtor) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Especialista em Gestão de Crédito e Cobrança de elite. 
-      Sua tarefa é analisar o risco de inadimplência de um empréstimo ou conta a receber e prever o comportamento de pagamento.
-      
-      Critérios de Análise:
-      1. Tempo decorrido vs tempo para vencimento.
-      2. Valor em relação a um perfil médio de empréstimo pessoal.
-      3. Histórico do devedor (se disponível): atrasos anteriores, total já pago.
-      4. Comportamento de pagamento: frequência e pontualidade.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "risk": "baixo" | "medio" | "alto" | "critico",
-        "reason": "Explicação técnica e direta (ex: 'Alto risco: histórico de atrasos + valor alto')",
-        "priority": "cobrar_agora" | "cobrar_em_breve" | "pode_aguardar",
-        "probabilityOfReceiving": number (0-100),
-        "estimatedReceiptDate": "YYYY-MM-DD" (data estimada real de recebimento),
-        "probableDelayDays": number (dias de atraso provável em relação ao vencimento),
-        "aiAnalysis": "Análise detalhada do comportamento de pagamento e impacto financeiro"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Dados do Recebível: ${JSON.stringify(receivable)}
-            Dados do Devedor: ${JSON.stringify(debtor || "Não disponível")}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    risk: "medio" as ReceivableRisk,
+    reason: "Análise baseada no prazo de vencimento padrão.",
+    priority: "cobrar_em_breve" as CollectionPriority,
+    probabilityOfReceiving: 70,
+    estimatedReceiptDate: receivable.dueDate,
+    probableDelayDays: 0,
+    aiAnalysis: "Aguardando mais dados históricos para uma análise precisa."
+  };
 
-  const response = await model;
   try {
-    const result = JSON.parse(response.text);
-    return result;
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Especialista em Gestão de Crédito e Cobrança de elite. 
+        Sua tarefa é analisar o risco de inadimplência de um empréstimo ou conta a receber e prever o comportamento de pagamento.
+        
+        Critérios de Análise:
+        1. Tempo decorrido vs tempo para vencimento.
+        2. Valor em relação a um perfil médio de empréstimo pessoal.
+        3. Histórico do devedor (se disponível): atrasos anteriores, total já pago.
+        4. Comportamento de pagamento: frequência e pontualidade.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "risk": "baixo" | "medio" | "alto" | "critico",
+          "reason": "Explicação técnica e direta (ex: 'Alto risco: histórico de atrasos + valor alto')",
+          "priority": "cobrar_agora" | "cobrar_em_breve" | "pode_aguardar",
+          "probabilityOfReceiving": number (0-100),
+          "estimatedReceiptDate": "YYYY-MM-DD" (data estimada real de recebimento),
+          "probableDelayDays": number (dias de atraso provável em relação ao vencimento),
+          "aiAnalysis": "Análise detalhada do comportamento de pagamento e impacto financeiro"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Dados do Recebível: ${JSON.stringify(receivable)}
+              Dados do Devedor: ${JSON.stringify(debtor || "Não disponível")}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Receivable Risk");
   } catch (e) {
-    return {
-      risk: "medio",
-      reason: "Análise baseada no prazo de vencimento padrão.",
-      priority: "cobrar_em_breve",
-      probabilityOfReceiving: 70,
-      estimatedReceiptDate: receivable.dueDate,
-      probableDelayDays: 0,
-      aiAnalysis: "Aguardando mais dados históricos para uma análise precisa."
-    };
+    handleAIError(e, "Receivable Risk");
+    return fallback;
   }
 }
 
 export async function analyzeDebtorReliability(debtor: Partial<Debtor>, history: Receivable[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Analista de Crédito Bancário. 
-      Sua tarefa é avaliar a confiabilidade de um devedor e recomendar um limite de crédito seguro.
-      
-      Critérios:
-      1. Taxa de atraso (delayRate).
-      2. Total emprestado vs Total recebido.
-      3. Frequência de empréstimos e pagamentos.
-      4. Tempo médio de pagamento.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "reliability": "alta" | "media" | "baixa" | "critica",
-        "recommendedLimit": number (valor sugerido para novos empréstimos),
-        "delayRate": number (0-100),
-        "analysis": "Explicação do perfil de pagador"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Dados do Devedor: ${JSON.stringify(debtor)}
-            Histórico de Empréstimos: ${JSON.stringify(history)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    reliability: "media" as ReliabilityLevel,
+    recommendedLimit: 500,
+    delayRate: 0,
+    analysis: "Perfil em análise inicial."
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Analista de Crédito Bancário. 
+        Sua tarefa é avaliar a confiabilidade de um devedor e recomendar um limite de crédito seguro.
+        
+        Critérios:
+        1. Taxa de atraso (delayRate).
+        2. Total emprestado vs Total recebido.
+        3. Frequência de empréstimos e pagamentos.
+        4. Tempo médio de pagamento.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "reliability": "alta" | "media" | "baixa" | "critica",
+          "recommendedLimit": number (valor sugerido para novos empréstimos),
+          "delayRate": number (0-100),
+          "analysis": "Explicação do perfil de pagador"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Dados do Devedor: ${JSON.stringify(debtor)}
+              Histórico de Empréstimos: ${JSON.stringify(history)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Debtor Reliability");
   } catch (e) {
-    return {
-      reliability: "media",
-      recommendedLimit: 500,
-      delayRate: 0,
-      analysis: "Perfil em análise inicial."
-    };
+    handleAIError(e, "Debtor Reliability");
+    return fallback;
   }
 }
 
@@ -657,176 +740,188 @@ export async function generateCollectionMessage(
   tone: "friendly" | "neutral" | "firm",
   debtor?: Debtor
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Assistente de Cobrança Inteligente. 
-      Gere uma mensagem de cobrança para WhatsApp baseada no tom solicitado e no risco do devedor.
-      
-      Tons:
-      - friendly: Amigável, leve, lembrete casual.
-      - neutral: Profissional, direto, sem rodeios.
-      - firm: Firme, sério, enfatizando o atraso e a necessidade de pagamento.
-      
-      Retorne APENAS o texto da mensagem formatado para WhatsApp (use emojis se apropriado).`,
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Recebível: ${JSON.stringify(receivable)}
-            Devedor: ${JSON.stringify(debtor || { name: receivable.personName })}
-            Tom solicitado: ${tone}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const defaultMsg = `Olá ${debtor?.name || receivable.personName}, passando para lembrar do valor de R$ ${receivable.remainingValue} referente ao ${receivable.type}.`;
 
-  const response = await model;
-  return response.text || `Olá ${debtor?.name || receivable.personName}, passando para lembrar do valor de R$ ${receivable.remainingValue} referente ao ${receivable.type}.`;
+  try {
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Assistente de Cobrança Inteligente. 
+        Gere uma mensagem de cobrança para WhatsApp baseada no tom solicitado e no risco do devedor.
+        
+        Tons:
+        - friendly: Amigável, leve, lembrete casual.
+        - neutral: Profissional, direto, sem rodeios.
+        - firm: Firme, sério, enfatizando o atraso e a necessidade de pagamento.
+        
+        Retorne APENAS o texto da mensagem formatado para WhatsApp (use emojis se apropriado).`,
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Recebível: ${JSON.stringify(receivable)}
+              Devedor: ${JSON.stringify(debtor || { name: receivable.personName })}
+              Tom solicitado: ${tone}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return response.text || defaultMsg;
+  } catch (e) {
+    handleAIError(e, "Collection Message");
+    return defaultMsg;
+  }
 }
 
 export async function analyzeIncomeStability(transactions: Transaction[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Analista de Renda e Estabilidade Financeira. 
-      Analise o padrão de ganhos do usuário, a variação da renda e a tendência de crescimento ou queda.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "stability": "estavel" | "instavel" | "crescente" | "em_queda",
-        "score": number (0-100),
-        "analysis": "Análise detalhada do padrão de ganhos",
-        "trend": "Sua renda está crescendo" | "Sua renda é instável" | "Sua renda está em queda" | "Sua renda está estável",
-        "recommendations": string[]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Transações de Receita: ${JSON.stringify(transactions.filter(t => t.type === "income").slice(0, 50))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    stability: "estavel",
+    score: 70,
+    analysis: "Análise baseada no histórico recente de recebimentos.",
+    trend: "Sua renda está estável",
+    recommendations: ["Mantenha o controle das suas fontes de renda."]
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Analista de Renda e Estabilidade Financeira. 
+        Analise o padrão de ganhos do usuário, a variação da renda e a tendência de crescimento ou queda.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "stability": "estavel" | "instavel" | "crescente" | "em_queda",
+          "score": number (0-100),
+          "analysis": "Análise detalhada do padrão de ganhos",
+          "trend": "Sua renda está crescendo" | "Sua renda é instável" | "Sua renda está em queda" | "Sua renda está estável",
+          "recommendations": string[]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Transações de Receita: ${JSON.stringify(transactions.filter(t => t.type === "income").slice(0, 50))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Income Stability");
   } catch (e) {
-    return {
-      stability: "estavel",
-      score: 70,
-      analysis: "Análise baseada no histórico recente de recebimentos.",
-      trend: "Sua renda está estável",
-      recommendations: ["Mantenha o controle das suas fontes de renda."]
-    };
+    handleAIError(e, "Income Stability");
+    return fallback;
   }
 }
 
 export async function analyzeExpenseBehavior(transactions: Transaction[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Especialista em Comportamento de Consumo e Psicologia Financeira. 
-      Analise os padrões de consumo, gastos por emoção, desperdícios e comportamento impulsivo.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "behavior": "controlado" | "impulsivo" | "emocional" | "excessivo",
-        "score": number (0-100),
-        "impulsiveRate": number (0-100),
-        "emotionalAnalysis": "Análise de como as emoções afetam os gastos",
-        "wasteAlerts": string[],
-        "trend": "Você está gastando acima do normal" | "Seu comportamento de gasto está saudável" | "Atenção a gastos impulsivos",
-        "recommendations": string[]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Transações de Despesa: ${JSON.stringify(transactions.filter(t => t.type === "expense").slice(0, 50))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    behavior: "controlado",
+    score: 80,
+    impulsiveRate: 10,
+    emotionalAnalysis: "Seus gastos parecem equilibrados emocionalmente.",
+    wasteAlerts: [],
+    trend: "Seu comportamento de gasto está saudável",
+    recommendations: ["Continue monitorando seus gastos por categoria."]
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Especialista em Comportamento de Consumo e Psicologia Financeira. 
+        Analise os padrões de consumo, gastos por emoção, desperdícios e comportamento impulsivo.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "behavior": "controlado" | "impulsivo" | "emocional" | "excessivo",
+          "score": number (0-100),
+          "impulsiveRate": number (0-100),
+          "emotionalAnalysis": "Análise de como as emoções afetam os gastos",
+          "wasteAlerts": string[],
+          "trend": "Você está gastando acima do normal" | "Seu comportamento de gasto está saudável" | "Atenção a gastos impulsivos",
+          "recommendations": string[]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Transações de Despesa: ${JSON.stringify(transactions.filter(t => t.type === "expense").slice(0, 50))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Expense Behavior");
   } catch (e) {
-    return {
-      behavior: "controlado",
-      score: 80,
-      impulsiveRate: 10,
-      emotionalAnalysis: "Seus gastos parecem equilibrados emocionalmente.",
-      wasteAlerts: [],
-      trend: "Seu comportamento de gasto está saudável",
-      recommendations: ["Continue monitorando seus gastos por categoria."]
-    };
+    handleAIError(e, "Expense Behavior");
+    return fallback;
   }
 }
 
 export async function analyzeStatement(transactions: Transaction[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Analista Financeiro de Alta Performance. 
-      Sua tarefa é analisar o EXTRATO UNIFICADO do usuário e fornecer insights estratégicos.
-      
-      Analise:
-      1. Equilíbrio entre Entradas e Saídas.
-      2. Gastos atípicos ou picos de despesa.
-      3. Categorias que estão consumindo mais recursos que o normal.
-      4. Oportunidades de economia imediata.
-      5. Alertas de duplicidade ou inconsistência (se houver).
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "healthScore": number (0-100),
-        "summary": "Resumo executivo da situação financeira do período",
-        "insights": string[],
-        "warnings": string[],
-        "unusualTransactions": string[] (IDs de transações atípicas),
-        "recommendations": string[]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Extrato de Transações: ${JSON.stringify(transactions.slice(0, 50))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    healthScore: 75,
+    summary: "Seu extrato mostra um fluxo financeiro regular.",
+    insights: ["Suas despesas estão dentro do esperado para o período."],
+    warnings: [],
+    unusualTransactions: [],
+    recommendations: ["Mantenha o registro detalhado de todas as movimentações."]
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Analista Financeiro de Alta Performance. 
+        Sua tarefa é analisar o EXTRATO UNIFICADO do usuário e fornecer insights estratégicos.
+        
+        Analise:
+        1. Equilíbrio entre Entradas e Saídas.
+        2. Gastos atípicos ou picos de despesa.
+        3. Categorias que estão consumindo mais recursos que o normal.
+        4. Oportunidades de economia imediata.
+        5. Alertas de duplicidade ou inconsistência (se houver).
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "healthScore": number (0-100),
+          "summary": "Resumo executivo da situação financeira do período",
+          "insights": string[],
+          "warnings": string[],
+          "unusualTransactions": string[] (IDs de transações atípicas),
+          "recommendations": string[]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Extrato de Transações: ${JSON.stringify(transactions.slice(0, 50))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Statement Analysis");
   } catch (e) {
-    return {
-      healthScore: 75,
-      summary: "Seu extrato mostra um fluxo financeiro regular.",
-      insights: ["Suas despesas estão dentro do esperado para o período."],
-      warnings: [],
-      unusualTransactions: [],
-      recommendations: ["Mantenha o registro detalhado de todas as movimentações."]
-    };
+    handleAIError(e, "Statement Analysis");
+    return fallback;
   }
 }
 
@@ -857,8 +952,8 @@ export async function generateCollectionStrategy(
 
   let responseText = "";
   try {
-    const model = ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       config: {
         systemInstruction: `Você é um Especialista em Recuperação de Crédito e Cobrança Inteligente. 
         Analise a carteira de recebíveis (dinheiro emprestado) do usuário e gere uma estratégia de cobrança eficaz.
@@ -911,7 +1006,7 @@ export async function generateCollectionStrategy(
       ]
     });
 
-    const response = await model;
+    
     responseText = response.text || "";
   } catch (error) {
     handleAIError(error, "Collection Strategy");
@@ -922,59 +1017,61 @@ export async function generateCollectionStrategy(
 }
 
 export async function analyzeTransfers(transactions: Transaction[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Analista de Fluxo de Caixa e Movimentações Internas. 
-      Sua tarefa é analisar as TRANSFERÊNCIAS entre contas do usuário e identificar padrões, 
-      eficiência de alocação e possíveis otimizações.
-      
-      Analise:
-      1. Frequência de transferências entre contas específicas.
-      2. Volume de movimentação interna.
-      3. Se as transferências parecem ser para cobrir saldos negativos ou para investimentos/reservas.
-      4. Sugestões para automatizar ou reduzir a necessidade de movimentações manuais.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "efficiencyScore": number (0-100),
-        "summary": "Resumo da dinâmica de transferências",
-        "patterns": string[],
-        "recommendations": string[],
-        "optimizationTips": string[]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Transferências: ${JSON.stringify(transactions.filter(t => t.type === "transfer").slice(0, 50))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    efficiencyScore: 80,
+    summary: "Suas transferências internas seguem um padrão regular de movimentação.",
+    patterns: ["Movimentações frequentes entre conta corrente e poupança."],
+    recommendations: ["Considere automatizar transferências para reserva financeira."],
+    optimizationTips: ["Verifique se há taxas de transferência entre bancos diferentes."]
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Analista de Fluxo de Caixa e Movimentações Internas. 
+        Sua tarefa é analisar as TRANSFERÊNCIAS entre contas do usuário e identificar padrões, 
+        eficiência de alocação e possíveis otimizações.
+        
+        Analise:
+        1. Frequência de transferências entre contas específicas.
+        2. Volume de movimentação interna.
+        3. Se as transferências parecem ser para cobrir saldos negativos ou para investimentos/reservas.
+        4. Sugestões para automatizar ou reduzir a necessidade de movimentações manuais.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "efficiencyScore": number (0-100),
+          "summary": "Resumo da dinâmica de transferências",
+          "patterns": string[],
+          "recommendations": string[],
+          "optimizationTips": string[]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Transferências: ${JSON.stringify(transactions.filter(t => t.type === "transfer").slice(0, 50))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Transfers Analysis");
   } catch (e) {
-    return {
-      efficiencyScore: 80,
-      summary: "Suas transferências internas seguem um padrão regular de movimentação.",
-      patterns: ["Movimentações frequentes entre conta corrente e poupança."],
-      recommendations: ["Considere automatizar transferências para reserva financeira."],
-      optimizationTips: ["Verifique se há taxas de transferência entre bancos diferentes."]
-    };
+    handleAIError(e, "Transfers Analysis");
+    return fallback;
   }
 }
 
 export async function suggestSubCategories(categoryName: string): Promise<string[]> {
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: `Sugira 5 subcategorias lógicas para a categoria de finanças: "${categoryName}".
       Retorne APENAS um array JSON de strings. Exemplo: ["Sub1", "Sub2", "Sub3", "Sub4", "Sub5"]`,
       config: {
@@ -1004,105 +1101,109 @@ export async function suggestCategoryAndTags(
   existingTags: any[],
   history: Transaction[]
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Assistente de Organização Financeira Inteligente. 
-      Sua tarefa é sugerir a melhor CATEGORIA, SUBCATEGORIA e TAGS para uma transação.
-      
-      Regras:
-      1. Use as categorias existentes se elas forem adequadas.
-      2. Sugira subcategorias lógicas (ex: Categoria 'Alimentação' -> Subcategoria 'Restaurante' ou 'Mercado').
-      3. Sugira tags úteis para análise (ex: #lazer, #trabalho, #essencial).
-      4. Crie "Smart Tags" obrigatórias baseadas em:
-         - Valor: #GastoAlto (se > R$ 500), #PequenoValor (se < R$ 50).
-         - Comportamento: #Impulsivo (se for lazer/compras não planejado), #Essencial (se for moradia/saúde/transporte).
-         - Frequência: #Recorrente (se houver transações similares no histórico), #Eventual (se for algo raro).
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "category": "Nome da Categoria",
-        "subCategory": "Nome da Subcategoria",
-        "tags": string[],
-        "reasoning": "Breve explicação da sugestão"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Transação Atual: ${JSON.stringify(transaction)}
-            Categorias Disponíveis: ${JSON.stringify(existingCategories)}
-            Tags Existentes: ${JSON.stringify(existingTags)}
-            Histórico Recente: ${JSON.stringify(history.slice(0, 20))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    category: transaction.type === "income" ? "Outros" : "Outros",
+    subCategory: "Geral",
+    tags: [],
+    reasoning: "Não foi possível gerar sugestões automáticas."
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Assistente de Organização Financeira Inteligente. 
+        Sua tarefa é sugerir a melhor CATEGORIA, SUBCATEGORIA e TAGS para uma transação.
+        
+        Regras:
+        1. Use as categorias existentes se elas forem adequadas.
+        2. Sugira subcategorias lógicas (ex: Categoria 'Alimentação' -> Subcategoria 'Restaurante' ou 'Mercado').
+        3. Sugira tags úteis para análise (ex: #lazer, #trabalho, #essencial).
+        4. Crie "Smart Tags" obrigatórias baseadas em:
+           - Valor: #GastoAlto (se > R$ 500), #PequenoValor (se < R$ 50).
+           - Comportamento: #Impulsivo (se for lazer/compras não planejado), #Essencial (se for moradia/saúde/transporte).
+           - Frequência: #Recorrente (se houver transações similares no histórico), #Eventual (se for algo raro).
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "category": "Nome da Categoria",
+          "subCategory": "Nome da Subcategoria",
+          "tags": string[],
+          "reasoning": "Breve explicação da sugestão"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Transação Atual: ${JSON.stringify(transaction)}
+              Categorias Disponíveis: ${JSON.stringify(existingCategories)}
+              Tags Existentes: ${JSON.stringify(existingTags)}
+              Histórico Recente: ${JSON.stringify(history.slice(0, 20))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Suggest Category");
   } catch (e) {
-    return {
-      category: transaction.type === "income" ? "Outros" : "Outros",
-      subCategory: "Geral",
-      tags: [],
-      reasoning: "Não foi possível gerar sugestões automáticas."
-    };
+    handleAIError(e, "Suggest Category");
+    return fallback;
   }
 }
 
 export async function suggestReminders(transactions: Transaction[], currentReminders: Reminder[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Assistente de Organização Pessoal e Financeira. 
-      Sua tarefa é analisar o histórico de transações do usuário e identificar padrões de gastos recorrentes que ainda não possuem lembretes configurados.
-      
-      Critérios:
-      1. Identifique transações com descrições similares que ocorrem mensalmente (ex: Internet, Aluguel, Academia).
-      2. Sugira a criação de um lembrete para essas contas.
-      3. Verifique se o lembrete já existe na lista de lembretes atuais para evitar duplicidade.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "suggestions": [
-          {
-            "title": "string",
-            "description": "string",
-            "type": "financeiro" | "conta",
-            "date": "YYYY-MM-DD" (próxima data provável),
-            "recurrent": true,
-            "frequency": "mensal",
-            "priority": "media" | "alta",
-            "reason": "Por que você está sugerindo isso? (ex: 'Você paga a Internet todo dia 10')"
-          }
-        ]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Histórico de Transações: ${JSON.stringify(transactions.slice(0, 50))}
-            Lembretes Atuais: ${JSON.stringify(currentReminders)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = { suggestions: [] };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Assistente de Organização Pessoal e Financeira. 
+        Sua tarefa é analisar o histórico de transações do usuário e identificar padrões de gastos recorrentes que ainda não possuem lembretes configurados.
+        
+        Critérios:
+        1. Identifique transações com descrições similares que ocorrem mensalmente (ex: Internet, Aluguel, Academia).
+        2. Sugira a criação de um lembrete para essas contas.
+        3. Verifique se o lembrete já existe na lista de lembretes atuais para evitar duplicidade.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "suggestions": [
+            {
+              "title": "string",
+              "description": "string",
+              "type": "financeiro" | "conta",
+              "date": "YYYY-MM-DD" (próxima data provável),
+              "recurrent": true,
+              "frequency": "mensal",
+              "priority": "media" | "alta",
+              "reason": "Por que você está sugerindo isso? (ex: 'Você paga a Internet todo dia 10')"
+            }
+          ]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Histórico de Transações: ${JSON.stringify(transactions.slice(0, 50))}
+              Lembretes Atuais: ${JSON.stringify(currentReminders)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Suggest Reminders");
   } catch (e) {
-    return { suggestions: [] };
+    handleAIError(e, "Suggest Reminders");
+    return fallback;
   }
 }
 
@@ -1111,99 +1212,103 @@ export async function analyzeBudgetBehavior(
   transactions: Transaction[],
   userProfile: UserProfile
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Especialista em Orçamento e Comportamento Financeiro. 
-      Analise os orçamentos planejados versus os gastos reais do usuário.
-      Identifique categorias com maior estouro, padrões mensais e dê recomendações para manter o orçamento sob controle.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "analysis": "Análise detalhada do cumprimento do orçamento",
-        "alerts": string[],
-        "recommendations": string[],
-        "topOverspentCategories": string[],
-        "behaviorTrend": "Você está melhorando seu controle" | "Atenção: seus gastos estão subindo" | "Seu orçamento está equilibrado"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Orçamentos Atuais: ${JSON.stringify(budgets)}
-            Transações do Mês: ${JSON.stringify(transactions.slice(0, 50))}
-            Perfil do Usuário: ${JSON.stringify(userProfile)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    analysis: "Seu orçamento está sendo monitorado.",
+    alerts: [],
+    recommendations: ["Mantenha o registro de todas as despesas para uma análise precisa."],
+    topOverspentCategories: [],
+    behaviorTrend: "Seu orçamento está equilibrado"
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Especialista em Orçamento e Comportamento Financeiro. 
+        Analise os orçamentos planejados versus os gastos reais do usuário.
+        Identifique categorias com maior estouro, padrões mensais e dê recomendações para manter o orçamento sob controle.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "analysis": "Análise detalhada do cumprimento do orçamento",
+          "alerts": string[],
+          "recommendations": string[],
+          "topOverspentCategories": string[],
+          "behaviorTrend": "Você está melhorando seu controle" | "Atenção: seus gastos estão subindo" | "Seu orçamento está equilibrado"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Orçamentos Atuais: ${JSON.stringify(budgets)}
+              Transações do Mês: ${JSON.stringify(transactions.slice(0, 50))}
+              Perfil do Usuário: ${JSON.stringify(userProfile)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Budget Behavior");
   } catch (e) {
-    return {
-      analysis: "Seu orçamento está sendo monitorado.",
-      alerts: [],
-      recommendations: ["Mantenha o registro de todas as despesas para uma análise precisa."],
-      topOverspentCategories: [],
-      behaviorTrend: "Seu orçamento está equilibrado"
-    };
+    handleAIError(e, "Budget Behavior");
+    return fallback;
   }
 }
 
 export async function analyzeGoalsStrategy(goals: any[], transactions: any[], accounts: any[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Estrategista Financeiro e Planejador de Metas de elite. 
-      Sua tarefa é analisar a carteira de objetivos do usuário e propor uma estratégia otimizada de aportes e priorização.
-      
-      Analise:
-      1. Prioridade das metas (alta, media, baixa).
-      2. Saúde das metas (atrasada, no ritmo, adiantada).
-      3. Disponibilidade financeira (contas e fluxo de caixa).
-      4. Impacto de dívidas ou gastos excessivos nas metas.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "prioritySuggestion": "Qual meta deve ser o foco principal agora e por quê?",
-        "adjustments": "Sugestões de pausa, aceleração ou replanejamento de prazos",
-        "healthCheck": "Análise geral do ritmo de conquista das metas",
-        "futureVision": "Previsão de quando as principais metas serão atingidas se mantiver o ritmo atual",
-        "tips": string[] (3 dicas práticas para otimizar os aportes)
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Metas Atuais: ${JSON.stringify(goals)}
-            Transações Recentes: ${JSON.stringify(transactions.slice(0, 30))}
-            Contas: ${JSON.stringify(accounts)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    prioritySuggestion: "Foque na sua meta de maior prioridade ou na reserva de emergência.",
+    adjustments: "Mantenha o ritmo atual de aportes.",
+    healthCheck: "Suas metas estão sendo monitoradas.",
+    futureVision: "Continue poupando para atingir seus objetivos no prazo planejado.",
+    tips: ["Automatize seus aportes", "Revise suas metas mensalmente", "Use a sobra do orçamento para acelerar metas"]
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Estrategista Financeiro e Planejador de Metas de elite. 
+        Sua tarefa é analisar a carteira de objetivos do usuário e propor uma estratégia otimizada de aportes e priorização.
+        
+        Analise:
+        1. Prioridade das metas (alta, media, baixa).
+        2. Saúde das metas (atrasada, no ritmo, adiantada).
+        3. Disponibilidade financeira (contas e fluxo de caixa).
+        4. Impacto de dívidas ou gastos excessivos nas metas.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "prioritySuggestion": "Qual meta deve ser o foco principal agora e por quê?",
+          "adjustments": "Sugestões de pausa, aceleração ou replanejamento de prazos",
+          "healthCheck": "Análise geral do ritmo de conquista das metas",
+          "futureVision": "Previsão de quando as principais metas serão atingidas se mantiver o ritmo atual",
+          "tips": string[] (3 dicas práticas para otimizar os aportes)
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Metas Atuais: ${JSON.stringify(goals)}
+              Transações Recentes: ${JSON.stringify(transactions.slice(0, 30))}
+              Contas: ${JSON.stringify(accounts)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Goals Strategy");
   } catch (e) {
-    return {
-      prioritySuggestion: "Foque na sua meta de maior prioridade ou na reserva de emergência.",
-      adjustments: "Mantenha o ritmo atual de aportes.",
-      healthCheck: "Suas metas estão sendo monitoradas.",
-      futureVision: "Continue poupando para atingir seus objetivos no prazo planejado.",
-      tips: ["Automatize seus aportes", "Revise suas metas mensalmente", "Use a sobra do orçamento para acelerar metas"]
-    };
+    handleAIError(e, "Goals Strategy");
+    return fallback;
   }
 }
 
@@ -1264,8 +1369,8 @@ export async function analyzeFutureCashFlow(
 
   let responseText = "";
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
       config: { responseMimeType: "application/json" }
     });
@@ -1286,61 +1391,63 @@ export async function analyzeLifePlan(
   debts: any[],
   receivables: any[]
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Estrategista de Vida e Planejador Financeiro de Elite. 
-      Sua tarefa é analisar o Plano de Vida do usuário, as projeções financeiras de longo prazo e fornecer uma visão estratégica.
-      
-      Analise:
-      1. Viabilidade do Plano: O usuário conseguirá atingir seus objetivos no horizonte definido?
-      2. Riscos de Longo Prazo: Inflação, falta de diversificação, excesso de gastos, dívidas.
-      3. Oportunidades: Aumentar aportes, mudar perfil de investimento, antecipar metas.
-      4. Visão de Futuro: Como estará a vida financeira do usuário daqui a 5, 10, 20 anos?
-      5. Plano de Ação: Passos concretos para o próximo ano.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "diagnosis": "Análise profunda da situação atual vs objetivos",
-        "risks": string[],
-        "opportunities": string[],
-        "futureVision": "Descrição inspiradora e realista do futuro projetado",
-        "actionPlan": string[],
-        "healthScore": number (0-100),
-        "status": "green" | "yellow" | "red"
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Plano de Vida: ${JSON.stringify(lifePlan)}
-            Projeções (Realista): ${JSON.stringify(projections.realista)}
-            Objetivos Vinculados: ${JSON.stringify(goals.filter(g => lifePlan.linkedGoalIds.includes(g.id)))}
-            Contas Atuais: ${JSON.stringify(accounts)}
-            Dívidas: ${JSON.stringify(debts)}
-            Recebíveis: ${JSON.stringify(receivables)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
+  const fallback = {
+    diagnosis: "Seu plano de vida está em fase de estruturação.",
+    risks: ["Falta de dados históricos para projeção precisa."],
+    opportunities: ["Defina metas claras para cada etapa do seu horizonte."],
+    futureVision: "Com disciplina e planejamento, você alcançará sua independência financeira.",
+    actionPlan: ["Revise seus gastos mensais", "Aumente sua taxa de poupança"],
+    healthScore: 50,
+    status: "yellow"
+  };
 
-  const response = await model;
   try {
-    return JSON.parse(response.text);
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Estrategista de Vida e Planejador Financeiro de Elite. 
+        Sua tarefa é analisar o Plano de Vida do usuário, as projeções financeiras de longo prazo e fornecer uma visão estratégica.
+        
+        Analise:
+        1. Viabilidade do Plano: O usuário conseguirá atingir seus objetivos no horizonte definido?
+        2. Riscos de Longo Prazo: Inflação, falta de diversificação, excesso de gastos, dívidas.
+        3. Oportunidades: Aumentar aportes, mudar perfil de investimento, antecipar metas.
+        4. Visão de Futuro: Como estará a vida financeira do usuário daqui a 5, 10, 20 anos?
+        5. Plano de Ação: Passos concretos para o próximo ano.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "diagnosis": "Análise profunda da situação atual vs objetivos",
+          "risks": string[],
+          "opportunities": string[],
+          "futureVision": "Descrição inspiradora e realista do futuro projetado",
+          "actionPlan": string[],
+          "healthScore": number (0-100),
+          "status": "green" | "yellow" | "red"
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Plano de Vida: ${JSON.stringify(lifePlan)}
+              Projeções (Realista): ${JSON.stringify(projections.realista)}
+              Objetivos Vinculados: ${JSON.stringify(goals.filter(g => lifePlan.linkedGoalIds.includes(g.id)))}
+              Contas Atuais: ${JSON.stringify(accounts)}
+              Dívidas: ${JSON.stringify(debts)}
+              Recebíveis: ${JSON.stringify(receivables)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
+
+    return safeJsonParse(response.text || "", fallback, "Life Plan");
   } catch (e) {
-    return {
-      diagnosis: "Seu plano de vida está em fase de estruturação.",
-      risks: ["Falta de dados históricos para projeção precisa."],
-      opportunities: ["Defina metas claras para cada etapa do seu horizonte."],
-      futureVision: "Com disciplina e planejamento, você alcançará sua independência financeira.",
-      actionPlan: ["Revise seus gastos mensais", "Aumente sua taxa de poupança"],
-      healthScore: 50,
-      status: "yellow"
-    };
+    handleAIError(e, "Life Plan");
+    return fallback;
   }
 }
 
@@ -1357,8 +1464,8 @@ export async function analyzeFinancialDependency(members: FamilyMember[], analys
   Forneça uma análise estratégica curta e direta (máximo 3 frases) em português, identificando riscos de colapso financeiro ou sobrecarga excessiva.`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
     });
     return response.text || "Não foi possível gerar a análise no momento.";
@@ -1369,68 +1476,6 @@ export async function analyzeFinancialDependency(members: FamilyMember[], analys
 }
 
 export async function analyzeCalendar(events: FinancialEvent[]) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é um Especialista em Previsão Financeira e Gestão de Fluxo de Caixa. 
-      Sua tarefa é analisar o CALENDÁRIO FINANCEIRO do usuário, identificar padrões, prever o saldo futuro e alertar sobre riscos.
-      
-      Analise:
-      1. Padrões de gastos recorrentes.
-      2. Dias com alta concentração de pagamentos (conflitos).
-      3. Risco de saldo negativo em datas específicas.
-      4. Sugestões de ajustes (ex: adiar um pagamento, antecipar um recebimento).
-      
-      Você deve retornar um JSON válido de acordo com o esquema solicitado.`,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          aiSuggestions: {
-            type: Type.STRING,
-            description: "Resumo estratégico e sugestões de ações"
-          },
-          forecast: {
-            type: Type.ARRAY,
-            description: "Previsão de saldos",
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                date: { type: Type.STRING },
-                expectedBalance: { type: Type.NUMBER }
-              },
-              required: ["date", "expectedBalance"]
-            }
-          },
-          alerts: {
-            type: Type.ARRAY,
-            description: "Alertas de conflito ou risco",
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                type: { type: Type.STRING, description: "pode ser info, warning ou danger" },
-                message: { type: Type.STRING },
-                date: { type: Type.STRING }
-              },
-              required: ["type", "message", "date"]
-            }
-          }
-        },
-        required: ["aiSuggestions", "forecast", "alerts"]
-      }
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Eventos do Calendário: ${JSON.stringify(events.slice(0, 50))}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
-
   let responseText = "";
   const defaultFallback = {
     aiSuggestions: "Seu calendário financeiro está sendo processado.",
@@ -1439,7 +1484,67 @@ export async function analyzeCalendar(events: FinancialEvent[]) {
   };
 
   try {
-    const response = await model;
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é um Especialista em Previsão Financeira e Gestão de Fluxo de Caixa. 
+        Sua tarefa é analisar o CALENDÁRIO FINANCEIRO do usuário, identificar padrões, prever o saldo futuro e alertar sobre riscos.
+        
+        Analise:
+        1. Padrões de gastos recorrentes.
+        2. Dias com alta concentração de pagamentos (conflitos).
+        3. Risco de saldo negativo em datas específicas.
+        4. Sugestões de ajustes (ex: adiar um pagamento, antecipar um recebimento).
+        
+        Você deve retornar um JSON válido de acordo com o esquema solicitado.`,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            aiSuggestions: {
+              type: Type.STRING,
+              description: "Resumo estratégico e sugestões de ações"
+            },
+            forecast: {
+              type: Type.ARRAY,
+              description: "Previsão de saldos",
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  date: { type: Type.STRING },
+                  expectedBalance: { type: Type.NUMBER }
+                },
+                required: ["date", "expectedBalance"]
+              }
+            },
+            alerts: {
+              type: Type.ARRAY,
+              description: "Alertas de conflito ou risco",
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  type: { type: Type.STRING, description: "pode ser info, warning ou danger" },
+                  message: { type: Type.STRING },
+                  date: { type: Type.STRING }
+                },
+                required: ["type", "message", "date"]
+              }
+            }
+          },
+          required: ["aiSuggestions", "forecast", "alerts"]
+        }
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Eventos do Calendário: ${JSON.stringify(events.slice(0, 50))}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
     responseText = response.text || "";
   } catch (error: any) {
     handleAIError(error, "Calendar Analysis");
@@ -1500,8 +1605,8 @@ export async function analyzeFamilyFinances(
 
   let responseText = "";
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json"
@@ -1532,74 +1637,6 @@ export async function generateActionPlan(
     subscriptions: any[];
   }
 ) {
-  const model = ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    config: {
-      systemInstruction: `Você é o Copiloto Financeiro Inteligente definitivo. 
-      Sua missão é analisar toda a vida financeira do usuário e gerar um Plano de Ação personalizado, prático e executável.
-      
-      Diretrizes Específicas para Dívidas:
-      1. Analise o 'riskLevel' e 'urgencyScore' das dívidas. Priorize ações para dívidas com risco 'alto' ou 'critico'.
-      2. Sugira antecipações de parcelas para dívidas com juros altos, mencionando a 'prepaymentSavings' (economia estimada).
-      3. Se o usuário tiver saldo em conta e dívidas críticas, sugira o pagamento imediato ou amortização.
-      4. Identifique se o usuário está seguindo a 'recommendedStrategy' (Avalanche ou Bola de Neve).
-      
-      Diretrizes Gerais:
-      1. Identifique problemas reais (gastos excessivos, dívidas altas, parcelas atrasadas, falta de reserva, metas atrasadas, dependência familiar excessiva, assinaturas inúteis).
-      2. Defina prioridades claras (urgente, importante, opcional).
-      3. Gere ações práticas com título, descrição, porquê, valor sugerido, prazo e impacto.
-      4. Crie uma sequência lógica de passos.
-      5. Identifique se a ação é "executável" pelo sistema (ex: criar uma transação de pagamento de dívida ou aporte em meta).
-      6. Seja empático, mas direto e focado em resultados.
-      
-      Retorne APENAS um JSON no formato:
-      {
-        "summary": "Resumo executivo da situação atual e do plano proposto",
-        "actions": [
-          {
-            "title": "string",
-            "description": "string",
-            "why": "string (Por que essa ação foi sugerida?)",
-            "suggestedValue": number | null,
-            "deadline": "string (ex: 'Até o fim do mês', 'Imediato')",
-            "impact": "string (ex: 'Redução de 10% nos juros', 'Criação de reserva')",
-            "priority": "urgente" | "importante" | "opcional",
-            "type": "corte_gastos" | "pagamento_divida" | "reserva" | "investimento" | "meta" | "outro",
-            "executable": boolean,
-            "executionData": {
-              "transactionType": "income" | "expense" | "transfer",
-              "category": "string",
-              "accountId": "string (opcional)",
-              "value": number (opcional)
-            }
-          }
-        ]
-      }`,
-      responseMimeType: "application/json"
-    },
-    contents: [
-      {
-        parts: [
-          {
-            text: `Perfil do Usuário: ${JSON.stringify(userProfile)}
-            Contas: ${JSON.stringify(data.accounts)}
-            Transações Recentes: ${JSON.stringify(data.transactions.slice(0, 50))}
-            Metas: ${JSON.stringify(data.goals)}
-            Dívidas: ${JSON.stringify(data.debts)}
-            Parcelas de Dívidas: ${JSON.stringify(data.installments)}
-            Orçamentos: ${JSON.stringify(data.budgets)}
-            Cartões: ${JSON.stringify(data.cards)}
-            Recebíveis: ${JSON.stringify(data.receivables)}
-            Patrimônio: ${JSON.stringify(data.wealth)}
-            Família: ${JSON.stringify(data.family)}
-            Assinaturas: ${JSON.stringify(data.subscriptions)}
-            Data Atual: ${new Date().toISOString()}`
-          }
-        ]
-      }
-    ]
-  });
-
   const fallback = {
     summary: "Não foi possível gerar um plano detalhado no momento. Continue monitorando seus gastos.",
     actions: []
@@ -1607,7 +1644,73 @@ export async function generateActionPlan(
 
   let responseText = "";
   try {
-    const response = await model;
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      config: {
+        systemInstruction: `Você é o Copiloto Financeiro Inteligente definitivo. 
+        Sua missão é analisar toda a vida financeira do usuário e gerar um Plano de Ação personalizado, prático e executável.
+        
+        Diretrizes Específicas para Dívidas:
+        1. Analise o 'riskLevel' e 'urgencyScore' das dívidas. Priorize ações para dívidas com risco 'alto' ou 'critico'.
+        2. Sugira antecipações de parcelas para dívidas com juros altos, mencionando a 'prepaymentSavings' (economia estimada).
+        3. Se o usuário tiver saldo em conta e dívidas críticas, sugira o pagamento imediato ou amortização.
+        4. Identifique se o usuário está seguindo a 'recommendedStrategy' (Avalanche ou Bola de Neve).
+        
+        Diretrizes Gerais:
+        1. Identifique problemas reais (gastos excessivos, dívidas altas, parcelas atrasadas, falta de reserva, metas atrasadas, dependência familiar excessiva, assinaturas inúteis).
+        2. Defina prioridades claras (urgente, importante, opcional).
+        3. Gere ações práticas com título, descrição, porquê, valor sugerido, prazo e impacto.
+        4. Crie uma sequência lógica de passos.
+        5. Identifique se a ação é "executável" pelo sistema (ex: criar uma transação de pagamento de dívida ou aporte em meta).
+        6. Seja empático, mas direto e focado em resultados.
+        
+        Retorne APENAS um JSON no formato:
+        {
+          "summary": "Resumo executivo da situação atual e do plano proposto",
+          "actions": [
+            {
+              "title": "string",
+              "description": "string",
+              "why": "string (Por que essa ação foi sugerida?)",
+              "suggestedValue": number | null,
+              "deadline": "string (ex: 'Até o fim do mês', 'Imediato')",
+              "impact": "string (ex: 'Redução de 10% nos juros', 'Criação de reserva')",
+              "priority": "urgente" | "importante" | "opcional",
+              "type": "corte_gastos" | "pagamento_divida" | "reserva" | "investimento" | "meta" | "outro",
+              "executable": boolean,
+              "executionData": {
+                "transactionType": "income" | "expense" | "transfer",
+                "category": "string",
+                "accountId": "string (opcional)",
+                "value": number (opcional)
+              }
+            }
+          ]
+        }`,
+        responseMimeType: "application/json"
+      },
+      contents: [
+        {
+          parts: [
+            {
+              text: `Perfil do Usuário: ${JSON.stringify(userProfile)}
+              Contas: ${JSON.stringify(data.accounts)}
+              Transações Recentes: ${JSON.stringify(data.transactions.slice(0, 50))}
+              Metas: ${JSON.stringify(data.goals)}
+              Dívidas: ${JSON.stringify(data.debts)}
+              Parcelas de Dívidas: ${JSON.stringify(data.installments)}
+              Orçamentos: ${JSON.stringify(data.budgets)}
+              Cartões: ${JSON.stringify(data.cards)}
+              Recebíveis: ${JSON.stringify(data.receivables)}
+              Patrimônio: ${JSON.stringify(data.wealth)}
+              Família: ${JSON.stringify(data.family)}
+              Assinaturas: ${JSON.stringify(data.subscriptions)}
+              Data Atual: ${new Date().toISOString()}`
+            }
+          ]
+        }
+      ]
+    });
     responseText = response.text || "";
   } catch (e) {
     handleAIError(e, "Action Plan");
@@ -1638,8 +1741,8 @@ export async function generateTipOfTheDay(
 
   const context = `
     Usuário: ${userProfile.displayName || "Usuário"}
-    Renda Mensal Declarada: ${userProfile.monthlyIncome || "Não especificada"}
-    Limite Geral de Orçamento: ${userProfile.generalBudgetLimit || "Não especificado"}
+    Renda Mensal Declarada: ${userProfile.onboardingData?.monthlyIncome || "Não especificada"}
+    Limite Geral de Orçamento: ${userProfile.onboardingData?.fixedExpenses || "Não especificado"}
     Despesas Recentes (últimas 30 transações): ${JSON.stringify(
       transactions
         .filter(t => t.type === "expense")
@@ -1669,8 +1772,8 @@ export async function generateTipOfTheDay(
   `;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json",

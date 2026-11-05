@@ -1,6 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+import { generateContentServer, Type } from "./geminiClient";
 
 export interface ExtractedTransaction {
   date: string;
@@ -48,8 +46,8 @@ export const extractDataFromStatement = async (
   );
 
   try {
-    const responsePromise = ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
+    const responsePromise = generateContentServer({
+      model: "gemini-3.8-flash",
       contents: { parts: [filePart, { text: prompt }] },
       config: {
         responseMimeType: "application/json",
@@ -89,7 +87,7 @@ export const extractDataFromStatement = async (
     if (error instanceof Error && error.message.includes("demorando mais que o esperado")) {
       throw error;
     }
-    console.error("Erro detalhado:", error);
+    console.warn("Notice in statement extraction:", error);
     throw new Error("Erro ao processar o arquivo. Verifique se o arquivo não é muito grande ou complexo.");
   }
 };

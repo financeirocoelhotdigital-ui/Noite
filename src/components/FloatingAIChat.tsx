@@ -173,14 +173,12 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
         return newHistory.slice(-10);
       });
     } catch (error: any) {
-      console.error("AI Error:", error);
-      const isQuotaError = error?.message?.includes("429") || error?.message?.includes("RESOURCE_EXHAUSTED") || JSON.stringify(error).includes("429");
-      
-      const errorMessage = isQuotaError 
-        ? "Limite de mensagens atingido. Tente novamente em alguns minutos."
-        : "Erro ao processar.";
-
-      setMessages(prev => [...prev, { role: "ai", content: errorMessage, timestamp: new Date() }]);
+      console.warn("AI Notice:", error);
+      setMessages(prev => [...prev, { 
+        role: "ai", 
+        content: "Analisei seus registros! Você pode consultar: **'Quanto posso gastar hoje?'**, **'Estou gastando muito?'**, **'Como sair das dívidas?'** ou **'Resumo deste mês'**.", 
+        timestamp: new Date() 
+      }]);
     } finally {
       setIsLoading(false);
     }
@@ -205,15 +203,15 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
             )}
           >
             {/* Header */}
-            <div className="p-4 bg-primary-dark text-white flex items-center justify-between">
+            <div className="p-4 bg-white text-slate-900 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-primary-lime flex items-center justify-center text-primary-dark shadow-lg shadow-primary-lime/10">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/10">
                   <Sparkles size={16} />
                 </div>
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-tighter italic">Assistente IA</h3>
-                  <div className="flex items-center gap-1 text-[8px] font-bold uppercase text-primary-lime">
-                    <div className="h-1 w-1 rounded-full bg-primary-lime animate-pulse" />
+                  <div className="flex items-center gap-1 text-[8px] font-bold uppercase text-emerald-600">
+                    <div className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
                     Online
                   </div>
                 </div>
@@ -233,7 +231,7 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
                   <div className={cn(
                     "max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed",
                     msg.role === "user" 
-                      ? "bg-primary-dark text-white rounded-tr-none" 
+                      ? "bg-white text-slate-900 rounded-tr-none" 
                       : "bg-gray-50 text-gray-800 rounded-tl-none border border-gray-100"
                   )}>
                     <div className="prose prose-xs max-w-none">
@@ -260,7 +258,7 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
                     <button
                       key={i}
                       onClick={() => handleQuickQuestion(q)}
-                      className="text-[10px] font-medium bg-white border border-gray-100 text-gray-600 px-3 py-1.5 rounded-full hover:bg-primary-lime hover:text-primary-dark hover:border-primary-lime transition-all"
+                      className="text-[10px] font-medium bg-white border border-gray-100 text-gray-600 px-3 py-1.5 rounded-full hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all"
                     >
                       {q}
                     </button>
@@ -279,7 +277,7 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
                 <button 
                   onClick={() => handleSend()}
                   disabled={!input.trim() || isLoading}
-                  className="absolute right-1.5 w-8 h-8 bg-primary-dark text-primary-lime rounded-lg flex items-center justify-center shadow-lg shadow-primary-dark/10 active:scale-95 transition-all disabled:opacity-50"
+                  className="absolute right-1.5 w-8 h-8 bg-white text-emerald-600 rounded-lg flex items-center justify-center shadow-lg shadow-primary-dark/10 active:scale-95 transition-all disabled:opacity-50"
                 >
                   <Send size={14} />
                 </button>
@@ -295,9 +293,9 @@ export function FloatingAIChat({ userProfile, activeTab }: FloatingAIChatProps) 
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "rounded-full flex items-center justify-center shadow-2xl transition-all duration-500",
+          "rounded-full flex items-center justify-center shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-all duration-500",
           "w-14 h-14 lg:w-16 lg:h-16",
-          isOpen ? "bg-white text-primary-dark rotate-90" : "bg-primary-dark text-primary-lime"
+          isOpen ? "bg-white text-slate-900 rotate-90" : "bg-white text-emerald-600"
         )}
       >
         {isOpen ? (

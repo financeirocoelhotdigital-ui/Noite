@@ -83,19 +83,19 @@ export function Budgeting() {
       {/* Header & Month Selector */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-primary-dark">Orçamento Mensal</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Orçamento Mensal</h2>
           <p className="text-xs font-medium text-gray-400">Controle seus limites de gastos por categoria</p>
         </div>
         
         <div className="flex items-center gap-2 rounded-2xl bg-white p-1 shadow-sm border border-gray-100">
-          <button onClick={handlePrevMonth} className="p-2 text-gray-400 hover:text-primary-dark transition-colors">
+          <button onClick={handlePrevMonth} className="p-2 text-gray-400 hover:text-slate-900 transition-colors">
             <ChevronLeft size={20} />
           </button>
           <div className="flex min-w-[140px] flex-col items-center px-2">
-            <span className="text-sm font-bold text-primary-dark">{months[currentMonth]}</span>
+            <span className="text-sm font-bold text-slate-900">{months[currentMonth]}</span>
             <span className="text-[10px] font-bold text-gray-400">{currentYear}</span>
           </div>
-          <button onClick={handleNextMonth} className="p-2 text-gray-400 hover:text-primary-dark transition-colors">
+          <button onClick={handleNextMonth} className="p-2 text-gray-400 hover:text-slate-900 transition-colors">
             <ChevronRight size={20} />
           </button>
         </div>
@@ -103,7 +103,7 @@ export function Budgeting() {
 
       {/* Summary Card */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-[32px] bg-primary-dark p-6 text-white shadow-xl shadow-primary-dark/20 overflow-hidden relative">
+        <div className="lg:col-span-2 rounded-[32px] bg-white p-6 text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden relative">
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5 blur-3xl"></div>
           <div className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full bg-primary-green/10 blur-3xl"></div>
           
@@ -114,12 +114,12 @@ export function Budgeting() {
                   <TrendingUp size={20} className="text-primary-green" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Visão Geral do Mês</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-900/50">Visão Geral do Mês</p>
                   <h3 className="text-lg font-bold">Resumo Financeiro</h3>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total Planejado</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-900/50">Total Planejado</p>
                 <p className="text-xl font-black text-primary-green">{formatCurrency(totalPlanned)}</p>
               </div>
             </div>
@@ -127,13 +127,13 @@ export function Budgeting() {
             <div className="space-y-4">
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Total Gasto</p>
-                  <p className={cn("text-3xl font-black", isTotalOver ? "text-rose-400" : "text-white")}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-900/50">Total Gasto</p>
+                  <p className={cn("text-3xl font-black", isTotalOver ? "text-rose-400" : "text-slate-900")}>
                     {formatCurrency(totalSpent)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">Utilizado</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-900/50">Utilizado</p>
                   <p className={cn("text-xl font-black", isTotalOver ? "text-rose-400" : "text-primary-green")}>
                     {totalPercentage.toFixed(1)}%
                   </p>
@@ -148,7 +148,7 @@ export function Budgeting() {
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-900/40">
                 <span>0%</span>
                 <span>50%</span>
                 <span>100%</span>
@@ -160,7 +160,7 @@ export function Budgeting() {
         <div className="flex flex-col gap-4">
           <button 
             onClick={() => setIsAdding(true)}
-            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-primary-green p-4 font-bold text-primary-dark shadow-lg shadow-primary-green/20 active:scale-95 transition-transform"
+            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-emerald-600 p-4 font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer"
           >
             <Plus size={20} />
             Novo Orçamento
@@ -168,7 +168,7 @@ export function Budgeting() {
           
           <button 
             onClick={clonePreviousMonth}
-            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-white border border-gray-100 p-4 font-bold text-primary-dark shadow-sm hover:bg-gray-50 active:scale-95 transition-transform"
+            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-white border border-gray-100 p-4 font-bold text-slate-900 shadow-sm hover:bg-gray-50 active:scale-95 transition-transform"
           >
             <Copy size={20} className="text-primary-green" />
             Copiar Mês Anterior
@@ -177,7 +177,7 @@ export function Budgeting() {
           <button 
             onClick={runAIAnalysis}
             disabled={isAnalyzing || budgets.length === 0}
-            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-primary-dark p-4 font-bold text-white shadow-lg shadow-primary-dark/20 active:scale-95 transition-all disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-3 rounded-[28px] bg-white p-4 font-bold text-slate-900 shadow-lg shadow-primary-dark/20 active:scale-95 transition-all disabled:opacity-50"
           >
             {isAnalyzing ? (
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -201,7 +201,7 @@ export function Budgeting() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Sparkles className="text-primary-green" size={20} />
-                <h3 className="font-bold text-primary-dark">Insights da IA</h3>
+                <h3 className="font-bold text-slate-900">Insights da IA</h3>
               </div>
               <button onClick={() => setAiAnalysis(null)} className="text-gray-400 hover:text-gray-600">
                 <X size={16} />
@@ -285,10 +285,10 @@ export function Budgeting() {
                     <PieChart size={24} />
                   </div>
                   <div>
-                    <h3 className="font-bold text-primary-dark">{budget.categoryName}</h3>
+                    <h3 className="font-bold text-slate-900">{budget.categoryName}</h3>
                     <div className="flex items-center gap-2">
                       <span className={cn(
-                        "flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white",
+                        "flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-900",
                         statusColor
                       )}>
                         {statusIcon} {statusText}
@@ -320,7 +320,7 @@ export function Budgeting() {
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Gasto Real</p>
-                    <p className="text-lg font-black text-primary-dark">{formatCurrency(budget.spentValue)}</p>
+                    <p className="text-lg font-black text-slate-900">{formatCurrency(budget.spentValue)}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Planejado</p>
@@ -371,11 +371,11 @@ export function Budgeting() {
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gray-50 text-gray-300">
               <PieChart size={40} />
             </div>
-            <h3 className="text-lg font-bold text-primary-dark">Nenhum orçamento para este mês</h3>
+            <h3 className="text-lg font-bold text-slate-900">Nenhum orçamento para este mês</h3>
             <p className="text-sm text-gray-400">Comece definindo limites para suas categorias favoritas.</p>
             <button 
               onClick={() => setIsAdding(true)}
-              className="mt-6 rounded-2xl bg-primary-green px-8 py-3 font-bold text-primary-dark shadow-lg shadow-primary-green/20 active:scale-95 transition-transform"
+              className="mt-6 rounded-2xl bg-emerald-600 px-8 py-3 font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer"
             >
               Criar Primeiro Orçamento
             </button>

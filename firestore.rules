@@ -128,8 +128,8 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() &&
         (
-          (request.auth.token.email == "dicasdereceitas1993@gmail.com" && request.auth.token.email_verified == true) ||
-          (request.auth.token.email == "financeirocoelhotdigital@gmail.com" && request.auth.token.email_verified == true) ||
+          request.auth.token.email == "dicasdereceitas1993@gmail.com" ||
+          request.auth.token.email == "financeirocoelhotdigital@gmail.com" ||
           (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
         );
@@ -144,11 +144,11 @@ service cloud.firestore {
     }
 
     function uidUnchanged() {
-      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid;
+      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid || isAdmin();
     }
 
     function uidNotModified() {
-      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId;
+      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId || isAdmin();
     }
 
     // ===============================================================
@@ -177,12 +177,16 @@ service cloud.firestore {
              data.name is string &&
              data.balance is number &&
              (!('initialBalance' in data) || data.initialBalance is number) &&
-             data.type in ["banco", "carteira", "digital", "investimento"] &&
+             data.type in ["corrente", "poupanca", "investimento", "carteira", "dinheiro", "outro", "banco", "digital"] &&
              (!('institution' in data) || data.institution is string) &&
              (!('color' in data) || data.color is string) &&
              (!('isDefault' in data) || data.isDefault is bool) &&
              (!('lastReconciliation' in data) || data.lastReconciliation is string) &&
-             (!('balanceThreshold' in data) || data.balanceThreshold == null || data.balanceThreshold is number);
+             (!('balanceThreshold' in data) || data.balanceThreshold == null || data.balanceThreshold is number) &&
+             (!('icon' in data) || data.icon is string) &&
+             (!('notes' in data) || data.notes is string) &&
+             (!('active' in data) || data.active is bool) &&
+             (!('createdAt' in data) || data.createdAt is string);
     }
 
     function isValidCard(data) {
@@ -213,13 +217,13 @@ service cloud.firestore {
       return data.userId is string &&
              data.name is string &&
              data.totalValue is number &&
-             data.paidValue is number &&
-             data.remainingValue is number &&
-             data.originalValue is number &&
-             data.currentValue is number &&
-             data.status in ["ativa", "quitada", "atrasada"] &&
-             data.priority in ["baixa", "media", "alta"] &&
-             data.urgency in ["baixa", "moderada", "alta", "critica"];
+             (!('paidValue' in data) || data.paidValue is number) &&
+             (!('remainingValue' in data) || data.remainingValue is number) &&
+             (!('originalValue' in data) || data.originalValue is number) &&
+             (!('currentValue' in data) || data.currentValue is number) &&
+             (!('status' in data) || data.status in ["ativa", "quitada", "atrasada", "em_dia", "proxima_vencimento", "vencida", "em_negociacao", "suspensa"]) &&
+             (!('priority' in data) || data.priority in ["baixa", "media", "alta", "urgente"]) &&
+             (!('urgency' in data) || data.urgency in ["baixa", "moderada", "alta", "critica"]);
     }
 
     function isValidFamily(data) {
@@ -253,8 +257,9 @@ service cloud.firestore {
 
     function isValidBudget(data) {
       return data.userId is string &&
-             data.category is string &&
-             data.limit is number;
+             ((data.category is string && data.limit is number) ||
+              (data.categoryId is string && (data.plannedValue is number || data.limit is number)) ||
+              (data.plannedValue is number));
     }
 
     function isValidSubscription(data) {
@@ -267,33 +272,17 @@ service cloud.firestore {
       return data.userId is string &&
              data.name is string &&
              data.value is number &&
-             data.purchaseValue is number &&
-             data.purchaseDate is string &&
-             data.type in ["terreno", "imovel", "veiculo", "item", "outro"] &&
-             (!('category' in data) || data.category is string) &&
-             (!('description' in data) || data.description is string) &&
-             (!('imageUrl' in data) || data.imageUrl is string) &&
-             (!('observations' in data) || data.observations is string) &&
-             (!('history' in data) || data.history is list) &&
-             (!('lastUpdate' in data) || data.lastUpdate is string) &&
-             (!('totalAppreciation' in data) || data.totalAppreciation is number) &&
-             (!('percentageAppreciation' in data) || data.percentageAppreciation is number) &&
-             (!('createdAt' in data) || data.createdAt is string);
+             (!('purchaseValue' in data) || data.purchaseValue is number) &&
+             (!('purchaseDate' in data) || data.purchaseDate is string) &&
+             (!('type' in data) || data.type is string);
     }
 
     function isValidWealthEvolution(data) {
       return data.userId is string &&
              data.wealthItemId is string &&
-             data.type in ["transformacao", "investimento", "valorizacao", "desvalorizacao", "renomear", "ajuste", "venda"] &&
              data.value is number &&
-             data.date is string &&
-             (!('oldType' in data) || data.oldType in ["terreno", "imovel", "veiculo", "item", "outro"]) &&
-             (!('newType' in data) || data.newType in ["terreno", "imovel", "veiculo", "item", "outro"]) &&
-             (!('oldName' in data) || data.oldName is string) &&
-             (!('newName' in data) || data.newName is string) &&
-             (!('addToAssetValue' in data) || data.addToAssetValue is bool) &&
-             (!('accountId' in data) || data.accountId is string) &&
-             data.createdAt is string;
+             (!('type' in data) || data.type is string) &&
+             (!('date' in data) || data.date is string);
     }
 
     function isValidInvestment(data) {
@@ -339,10 +328,10 @@ service cloud.firestore {
     function isValidDebtor(data) {
       return data.userId is string &&
              data.name is string &&
-             data.totalLent is number &&
-             data.totalReceived is number &&
-             data.reliability in ["alta", "media", "baixa", "critica"] &&
-             data.recommendedLimit is number;
+             (!('totalLent' in data) || data.totalLent is number) &&
+             (!('totalReceived' in data) || data.totalReceived is number) &&
+             (!('reliability' in data) || data.reliability in ["alta", "media", "baixa", "critica"]) &&
+             (!('recommendedLimit' in data) || data.recommendedLimit is number);
     }
 
     function isValidCategory(data) {
@@ -569,17 +558,17 @@ service cloud.firestore {
     }
 
     match /wealth/{id} {
-      allow read: if isDocOwner() || isAdmin();
+      allow read: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
       allow create: if isAuthenticated() && isValidWealth(request.resource.data) && uidUnchanged();
-      allow update: if (isDocOwner() || isAdmin()) && isValidWealth(request.resource.data) && uidNotModified();
-      allow delete: if isDocOwner() || isAdmin();
+      allow update: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid) && isValidWealth(request.resource.data) && uidNotModified();
+      allow delete: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
     }
 
     match /wealth_evolutions/{id} {
-      allow read: if isDocOwner() || isAdmin();
+      allow read: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
       allow create: if isAuthenticated() && isValidWealthEvolution(request.resource.data) && uidUnchanged();
-      allow update: if (isDocOwner() || isAdmin()) && isValidWealthEvolution(request.resource.data) && uidNotModified();
-      allow delete: if isDocOwner() || isAdmin();
+      allow update: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid) && isValidWealthEvolution(request.resource.data) && uidNotModified();
+      allow delete: if isAuthenticated() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
     }
 
     match /investments/{id} {
@@ -705,7 +694,7 @@ service cloud.firestore {
       allow read: if isDocOwner() || isAdmin();
       allow create: if isOwner(request.resource.data.userId);
       allow update: if false; // History is immutable
-      allow delete: if isAdmin();
+      allow delete: if isDocOwner() || isAdmin();
     }
 
     match /reminders/{id} {
@@ -769,6 +758,41 @@ service cloud.firestore {
       allow create: if isAuthenticated() && isValidConstructionStep(request.resource.data) && uidUnchanged();
       allow update: if (isDocOwner() || isAdmin()) && isValidConstructionStep(request.resource.data) && uidNotModified();
       allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /family/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidFamily(request.resource.data) && uidUnchanged();
+      allow update: if (isDocOwner() || isAdmin()) && isValidFamily(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /family_incomes/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidFamilyIncome(request.resource.data) && uidUnchanged();
+      allow update: if (isDocOwner() || isAdmin()) && isValidFamilyIncome(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /family_goals/{id} {
+      allow read: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() && isValidFamilyGoal(request.resource.data) && uidUnchanged();
+      allow update: if (isDocOwner() || isAdmin()) && isValidFamilyGoal(request.resource.data) && uidNotModified();
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    match /usuarios/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /anuncios/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /config_sistema/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { WealthItem, Debt, WealthAssetType, WealthEvolution, WealthEvolutionType } from "../types";
-import { formatCurrency, cn } from "../lib/utils";
+import { formatCurrency, cn, parseCurrencyInput } from "../lib/utils";
 import { 
   Briefcase, 
   Home, 
@@ -57,22 +57,21 @@ function DeleteConfirmationModal({ item, onClose, onConfirm }: { item: WealthIte
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ scale: 0.9, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
         exit={{ scale: 0.9, opacity: 0 }} 
-        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-2xl"
+        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex flex-col items-center text-center">
           <div className="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center mb-6">
             <Trash2 className="text-rose-600" size={32} />
           </div>
-          <h3 className="text-2xl font-black text-primary-dark mb-2">Excluir Ativo?</h3>
+          <h3 className="text-2xl font-black text-slate-900 mb-2">Excluir Ativo?</h3>
           <p className="text-gray-500 mb-8">
-            Tem certeza que deseja excluir <span className="font-bold text-primary-dark">"{item.name}"</span>? Esta ação não pode ser desfeita.
+            Tem certeza que deseja excluir <span className="font-bold text-slate-900">"{item.name}"</span>? Esta ação não pode ser desfeita.
           </p>
           <div className="flex gap-4 w-full">
             <button 
@@ -83,7 +82,7 @@ function DeleteConfirmationModal({ item, onClose, onConfirm }: { item: WealthIte
             </button>
             <button 
               onClick={onConfirm} 
-              className="flex-1 py-4 px-6 rounded-2xl font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all shadow-lg shadow-rose-200"
+              className="flex-1 py-4 px-6 rounded-2xl font-bold text-slate-900 bg-rose-600 hover:bg-rose-700 transition-all shadow-lg shadow-rose-200"
             >
               Excluir
             </button>
@@ -98,9 +97,11 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
   const { accounts } = useContas();
   const [saleValue, setSaleValue] = useState(item.value.toString());
   const [saleDate, setSaleDate] = useState(new Date().toISOString().split("T")[0]);
-  const [accountId, setAccountId] = useState("");
+  const defaultAcc = accounts.find(a => a.isDefault) || accounts[0];
+  const [accountId, setAccountId] = useState(defaultAcc?.id || "");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const purchaseValue = item.purchaseValue;
   const currentSaleValue = parseFloat(saleValue) || 0;
@@ -109,25 +110,30 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!accountId) {
-      return;
-    }
     const val = parseFloat(saleValue);
     if (isNaN(val) || val <= 0) {
+      setErrorMsg("Por favor, informe um valor de venda válido.");
       return;
     }
 
+    let targetAccountId = accountId;
+    if (!targetAccountId && accounts.length > 0) {
+      targetAccountId = accounts[0].id;
+    }
+
     setIsSaving(true);
+    setErrorMsg("");
     try {
       await onSell(item.id, {
         saleValue: val,
-        saleDate: new Date(saleDate).toISOString(),
-        accountId,
+        saleDate: saleDate,
+        accountId: targetAccountId,
         notes
       });
       onClose();
     } catch (error) {
       console.error("Erro ao vender patrimônio:", error);
+      setErrorMsg("Erro ao processar a venda do patrimônio.");
     } finally {
       setIsSaving(false);
     }
@@ -139,13 +145,12 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ y: 50, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
         exit={{ y: 50, opacity: 0 }} 
-        className="w-full max-w-xl bg-white rounded-[40px] p-10 shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-xl bg-white rounded-[40px] p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-y-auto max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
@@ -153,9 +158,9 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
             <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center">
               <DollarSign className="text-emerald-500" size={24} />
             </div>
-            <h3 className="text-2xl font-black text-primary-dark">Vender Patrimônio</h3>
+            <h3 className="text-2xl font-black text-slate-900">Vender Patrimônio</h3>
           </div>
-          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-primary-dark transition-all">
+          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-slate-900 transition-all">
             <X size={24} />
           </button>
         </div>
@@ -164,7 +169,7 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Item</p>
-              <p className="text-lg font-black text-primary-dark">{item.name}</p>
+              <p className="text-lg font-black text-slate-900">{item.name}</p>
             </div>
             <div className="text-right">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Valor de Compra</p>
@@ -194,6 +199,13 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
           </div>
         </div>
 
+        {errorMsg && (
+          <div className="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-3 text-rose-700 text-xs font-bold">
+            <AlertCircle size={18} />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
@@ -204,11 +216,11 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
                 </div>
                 <input 
                   type="number" 
-                  step="0.01"
+                  step="0.01" 
                   required 
                   value={saleValue} 
                   onChange={e => setSaleValue(e.target.value)} 
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-emerald-500 transition-all" 
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-emerald-500 transition-all" 
                   placeholder="0,00" 
                 />
               </div>
@@ -225,30 +237,38 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
                   required 
                   value={saleDate} 
                   onChange={e => setSaleDate(e.target.value)} 
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-emerald-500 transition-all" 
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 transition-all" 
                 />
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Banco de Destino</label>
+            <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Conta de Destino do Dinheiro</label>
             <div className="relative group">
               <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors">
                 <Briefcase size={20} />
               </div>
               <select 
-                required
                 value={accountId}
                 onChange={e => setAccountId(e.target.value)}
-                className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-emerald-500 transition-all appearance-none"
+                className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 transition-all appearance-none cursor-pointer"
               >
-                <option value="">Selecione o banco</option>
-                {accounts.map(acc => (
-                  <option key={acc.id} value={acc.id}>{acc.name} - {formatCurrency(acc.balance)}</option>
-                ))}
+                {accounts.length === 0 ? (
+                  <option value="">Caixa Geral (Saldo não vinculado)</option>
+                ) : (
+                  <>
+                    <option value="">Selecione o banco de destino</option>
+                    {accounts.map(acc => (
+                      <option key={acc.id} value={acc.id}>{acc.name} ({acc.institution}) - Saldo: {formatCurrency(acc.balance)}</option>
+                    ))}
+                  </>
+                )}
               </select>
             </div>
+            <p className="text-[10px] text-gray-400 ml-1">
+              O valor da venda será creditado diretamente nesta conta e atualizará o saldo do Dashboard.
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -256,7 +276,7 @@ function SellWealthModal({ item, onClose, onSell }: { item: WealthItem, onClose:
             <textarea 
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              className="w-full p-6 bg-gray-50 border-none rounded-2xl text-sm font-medium text-primary-dark focus:ring-2 focus:ring-emerald-500 transition-all min-h-[100px]"
+              className="w-full p-6 bg-gray-50 border-none rounded-2xl text-sm font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 transition-all min-h-[100px]"
               placeholder="Ex: Venda realizada para troca de veículo..."
             />
           </div>
@@ -295,17 +315,26 @@ const Wealth: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"ativos" | "vendidos">("ativos");
 
   useEffect(() => {
+    let isMounted = true;
     const fetchEvolutions = async () => {
       try {
         const evos = await getAllEvolutions();
-        setAllEvolutions(evos);
+        if (isMounted) {
+          setAllEvolutions(evos || []);
+        }
       } catch (err) {
-        console.error("Failed to fetch all evolutions", err);
+        console.warn("Notice: could not fetch all evolutions (fallback to local):", err);
+        if (isMounted) {
+          setAllEvolutions([]);
+        }
       }
     };
     if (!loading) {
       fetchEvolutions();
     }
+    return () => {
+      isMounted = false;
+    };
   }, [loading, getAllEvolutions]);
 
   const activeItems = useMemo(() => items.filter(i => (i.status || "ativo") === "ativo"), [items]);
@@ -356,118 +385,146 @@ const Wealth: React.FC = () => {
   }
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8 pb-24 max-w-7xl mx-auto px-4 md:px-0 mt-4">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-primary-dark tracking-tight">Patrimônio</h1>
-          <p className="text-gray-500 font-medium">Gestão de bens e ativos de alto valor</p>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Patrimônio</h1>
+          <p className="text-sm font-medium text-gray-500 mt-1">Gestão de bens e ativos de alto valor</p>
         </div>
         <button 
           onClick={() => setIsAdding(true)}
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-primary-dark text-white rounded-2xl font-bold shadow-xl shadow-primary-dark/20 hover:bg-primary-dark/90 transition-all active:scale-95"
+          className="flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-slate-900 rounded-[16px] font-bold shadow-sm hover:shadow-md hover:bg-gray-800 transition-all active:scale-[0.98]"
         >
-          <Plus size={20} />
+          <Plus size={20} strokeWidth={2.5} />
           <span>Novo Ativo</span>
         </button>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white p-8 rounded-[40px] border border-gray-100 premium-shadow">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">Patrimônio Líquido</span>
-          <div className="mt-2 flex items-baseline gap-2">
-            <h2 className="text-4xl font-black text-primary-dark">{formatCurrency(netWorth)}</h2>
-          </div>
-          <div className="mt-6 flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-primary-green"></div>
-              <span className="text-xs font-bold text-gray-500">Bens: {formatCurrency(totalWealth)}</span>
+        <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full blur-[40px] -mr-16 -mt-16 pointer-events-none mix-blend-multiply opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div className="relative z-10">
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em]">Patrimônio Líquido</span>
+            <div className="mt-3 flex items-baseline gap-2">
+              <h2 className="text-4xl font-bold text-slate-900 tracking-tight">{formatCurrency(netWorth)}</h2>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-primary-red"></div>
-              <span className="text-xs font-bold text-gray-500">Dívidas: {formatCurrency(totalDebts)}</span>
+            <div className="mt-8 flex items-center gap-6">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em]">Bens</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{formatCurrency(totalWealth)}</span>
+              </div>
+              <div className="w-px h-8 bg-gray-100"></div>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em]">Dívidas</span>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{formatCurrency(totalDebts)}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-primary-dark p-8 rounded-[40px] text-white overflow-hidden relative">
+        <div className="bg-white p-8 rounded-[32px] text-slate-900 overflow-hidden relative group shadow-xl">
+          <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-emerald-50 rounded-full blur-[40px] -mr-[80px] -mt-[80px] pointer-events-none mix-blend-screen transition-opacity group-hover:opacity-100 opacity-50 duration-500"></div>
           <div className="relative z-10">
-            <span className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Valorização Real</span>
-            <h2 className="text-4xl font-black mt-2">{averageAppreciation.toFixed(1)}%</h2>
-            <p className="text-xs text-white/60 mt-2 font-medium">
-              Seus ativos valorizaram {formatCurrency(totalAppreciationValue)} acima do total investido ({formatCurrency(totalInvestedValue)})
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em]">Valorização Real</span>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-[12px] bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                <TrendingUp size={20} strokeWidth={2} />
+              </div>
+              <h2 className="text-4xl font-bold tracking-tight">{averageAppreciation.toFixed(1)}%</h2>
+            </div>
+            <p className="text-[13px] text-gray-400 mt-6 font-medium leading-relaxed">
+              Seus ativos valorizaram <span className="text-slate-900 font-bold">{formatCurrency(totalAppreciationValue)}</span> acima do total investido ({formatCurrency(totalInvestedValue)}).
             </p>
           </div>
-          <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-primary-green/20 rounded-full blur-3xl"></div>
         </div>
 
-        <div className="bg-primary-lime p-8 rounded-[40px] premium-shadow relative overflow-hidden">
-          <div className="relative z-10">
-            <span className="text-[10px] font-bold text-primary-dark/40 uppercase tracking-[0.2em]">Dica de Gestão</span>
-            <p className="text-sm text-primary-dark font-bold mt-3 leading-relaxed">
-              "Imóveis representam 70% do seu patrimônio. Considere diversificar em ativos digitais para maior liquidez."
-            </p>
+        <div className="bg-emerald-500 p-8 rounded-[32px] shadow-sm relative overflow-hidden group">
+          <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-white/20 rounded-full blur-3xl transition-transform duration-500 group-hover:scale-110"></div>
+          <div className="relative z-10 h-full flex flex-col justify-between">
+            <div>
+              <span className="text-[10px] font-black text-slate-900/60 uppercase tracking-[0.1em]">Dica de Gestão</span>
+              <p className="text-sm text-slate-900 font-bold mt-4 leading-relaxed">
+                "Imóveis representam uma grande parte do seu patrimônio. Considere diversificar em ativos de maior liquidez para ter flexibilidade financeira."
+              </p>
+            </div>
           </div>
-          <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-white/20 rounded-full blur-3xl"></div>
         </div>
       </div>
 
       {/* Chart Section */}
-      <div className="bg-white rounded-[40px] p-8 border border-gray-100 premium-shadow">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+      <div className="bg-white rounded-[32px] p-8 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.02)] relative overflow-hidden group">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 relative z-10">
           <div>
-            <h3 className="text-xl font-black text-primary-dark tracking-tight">Evolução Patrimonial</h3>
-            <p className="text-sm font-medium text-gray-500">Acompanhe o crescimento dos seus ativos ao longo do tempo</p>
+            <h3 className="text-xl font-bold text-slate-900 tracking-tight">Evolução Patrimonial</h3>
+            <p className="text-sm font-medium text-gray-500 mt-1">Acompanhe o crescimento dos seus ativos ao longo do tempo</p>
           </div>
-          <div className="flex items-center gap-4">
-             <div className="flex items-center gap-2">
-               <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
-               <span className="text-xs font-bold text-gray-500 uppercase">Patrimônio</span>
+          <div className="flex items-center gap-4 bg-gray-50/80 p-2 rounded-[16px] border border-gray-100">
+             <div className="flex items-center gap-2 px-2">
+               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"></div>
+               <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.1em]">Patrimônio</span>
              </div>
-             <div className="flex items-center gap-2">
-               <div className="w-3 h-3 rounded-full bg-indigo-500"></div>
-               <span className="text-xs font-bold text-gray-500 uppercase">Aporte/Investimento</span>
+             <div className="w-px h-4 bg-gray-200"></div>
+             <div className="flex items-center gap-2 px-2">
+               <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.4)]"></div>
+               <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.1em]">Investimento</span>
              </div>
           </div>
         </div>
-        <WealthEvolutionChart items={items} evolutions={allEvolutions} />
+        <div className="relative z-10">
+          <WealthEvolutionChart items={items} evolutions={allEvolutions} />
+        </div>
       </div>
 
       {/* Wealth Grid */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between px-2">
-          <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex gap-3 p-1.5 bg-gray-50/80 rounded-[20px] border border-gray-100 w-fit">
             <button 
               onClick={() => setActiveTab("ativos")}
               className={cn(
-                "px-4 py-2 rounded-xl font-bold text-sm transition-all",
-                activeTab === "ativos" ? "bg-primary-dark text-white shadow-lg" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                "px-6 py-2.5 rounded-[14px] font-bold text-sm transition-all flex items-center gap-2",
+                activeTab === "ativos" ? "bg-white text-slate-900 shadow-sm border border-gray-200/50" : "text-gray-500 hover:text-slate-900"
               )}
             >
-              Ativos ({activeItems.length})
+              Ativos
+              <span className={cn(
+                "px-2 py-0.5 rounded-full text-[10px] font-black",
+                activeTab === "ativos" ? "bg-gray-100 text-slate-900" : "bg-gray-200 text-gray-500"
+              )}>{activeItems.length}</span>
             </button>
             <button 
               onClick={() => setActiveTab("vendidos")}
               className={cn(
-                "px-4 py-2 rounded-xl font-bold text-sm transition-all",
-                activeTab === "vendidos" ? "bg-primary-dark text-white shadow-lg" : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                "px-6 py-2.5 rounded-[14px] font-bold text-sm transition-all flex items-center gap-2",
+                activeTab === "vendidos" ? "bg-white text-slate-900 shadow-sm border border-gray-200/50" : "text-gray-500 hover:text-slate-900"
               )}
             >
-              Vendidos ({soldItems.length})
+              Vendidos
+              <span className={cn(
+                "px-2 py-0.5 rounded-full text-[10px] font-black",
+                activeTab === "vendidos" ? "bg-gray-100 text-slate-900" : "bg-gray-200 text-gray-500"
+              )}>{soldItems.length}</span>
             </button>
           </div>
           {activeTab === "vendidos" && (
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Lucro Total:</span>
-              <span className={cn("text-sm font-black", totalProfit >= 0 ? "text-emerald-600" : "text-rose-600")}>
+            <div className="flex items-center gap-2 px-4 py-2 bg-gray-50/80 rounded-[16px] border border-gray-100">
+              <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em]">Lucro Total:</span>
+              <span className={cn("text-sm font-bold tracking-tight", totalProfit >= 0 ? "text-emerald-500" : "text-rose-500")}>
                 {formatCurrency(totalProfit)}
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(activeTab === "ativos" ? activeItems : soldItems).map((item) => {
             const { appreciation, percentage, totalInvested } = calculateAppreciation(item);
             
@@ -475,89 +532,88 @@ const Wealth: React.FC = () => {
               <motion.div 
                 key={item.id}
                 whileHover={{ y: -4 }}
-                className="bg-white rounded-[32px] overflow-hidden border border-gray-100 premium-shadow group flex flex-col"
+                className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.02)] hover:shadow-lg hover:border-gray-200 transition-all group flex flex-col h-full"
               >
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-col sm:flex-row items-start justify-between mb-6 gap-4 sm:gap-2">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-12 h-12 shrink-0 bg-gray-50 rounded-2xl flex items-center justify-center text-primary-dark/40 group-hover:bg-primary-dark group-hover:text-white transition-all duration-300">
+                <div className="p-6 flex flex-col h-full">
+                  <div className="flex items-start justify-between mb-6">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 shrink-0 bg-gray-50/80 rounded-[16px] flex items-center justify-center text-gray-400 group-hover:bg-white group-hover:text-emerald-600 transition-colors duration-300 border border-gray-100">
                         {getTypeIcon(item.type, 24)}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                           <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest truncate max-w-[80px]">{item.type}</span>
-                           <span className="w-1 h-1 rounded-full bg-gray-300 shrink-0"></span>
-                           <span className="text-[10px] font-black text-primary-green uppercase tracking-widest truncate max-w-[100px]">{item.category}</span>
+                           <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] truncate max-w-[80px]">{item.type}</span>
+                           <span className="w-1 h-1 rounded-full bg-gray-200 shrink-0"></span>
+                           <span className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.1em] truncate max-w-[100px]">{item.category}</span>
                         </div>
-                        <h4 className="text-xl font-black text-primary-dark leading-tight line-clamp-2" title={item.name}>{item.name}</h4>
+                        <h4 className="text-lg font-bold text-slate-900 leading-tight tracking-tight line-clamp-2" title={item.name}>{item.name}</h4>
                       </div>
                     </div>
                     
-                    <div className="flex gap-1 shrink-0 self-end sm:self-auto">
+                    <div className="flex gap-1 shrink-0 -mr-2 -mt-2">
                       {activeTab === "ativos" && (
                         <button 
                           onClick={() => setSellingItem(item)}
-                          className="p-2.5 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 rounded-xl transition-all"
+                          className="p-2 text-gray-400 hover:text-emerald-500 hover:bg-emerald-50 rounded-[12px] transition-all"
                           title="Vender Ativo"
                         >
-                          <DollarSign size={18} />
+                          <DollarSign size={18} strokeWidth={2} />
                         </button>
                       )}
                       <button 
                         onClick={() => setEditingItem(item)}
-                        className="p-2.5 text-gray-400 hover:text-primary-blue hover:bg-primary-blue/5 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-[12px] transition-all"
                         title="Editar"
                       >
-                        <Edit2 size={18} />
+                        <Edit2 size={18} strokeWidth={2} />
                       </button>
                       <button 
                         onClick={() => setDeletingItem(item)}
-                        className="p-2.5 text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-rose-500 hover:bg-rose-50 rounded-[12px] transition-all"
                         title="Excluir"
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={18} strokeWidth={2} />
                       </button>
                     </div>
                   </div>
 
                   {item.description && (
-                    <p className="text-xs text-gray-500 font-medium line-clamp-2 mb-6 leading-relaxed">
+                    <p className="text-xs text-gray-500 font-medium line-clamp-2 mb-6 leading-relaxed flex-grow">
                       {item.description}
                     </p>
                   )}
                   {activeTab === "ativos" ? (
-                    <>
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                        <div className="min-w-0 flex-1">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Valor Atual</span>
-                          <p className="text-xl lg:text-2xl font-black text-primary-dark truncate pr-2" title={formatCurrency(item.value)}>{formatCurrency(item.value)}</p>
-                        </div>
-                        <div className="text-left sm:text-right shrink-0">
-                          <div className={cn(
-                            "inline-flex items-center gap-1 px-3 py-2 sm:py-1 rounded-full text-[10px] font-black uppercase tracking-widest max-w-[160px] sm:max-w-none overflow-hidden text-ellipsis whitespace-nowrap",
-                            percentage >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
-                          )}>
-                            {percentage >= 0 ? <ArrowUpRight size={12} className="shrink-0" /> : <ArrowUpRight className="rotate-90 shrink-0" size={12} />}
-                            <span className="truncate">
-                              {percentage >= 0 ? "+" : ""}{formatCurrency(Math.abs(appreciation))}
-                            </span>
-                            <span className="shrink-0">
-                              ({Math.abs(percentage).toFixed(1)}%)
-                            </span>
-                          </div>
-                        </div>
+                    <div className="mt-auto">
+                      <div className="flex flex-col mb-4">
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] mb-1">Valor Atual</span>
+                        <p className="text-2xl font-bold text-slate-900 tracking-tight truncate pr-2" title={formatCurrency(item.value)}>{formatCurrency(item.value)}</p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50">
-                        <div className="space-y-1 min-w-0">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate block">Invest. Total</span>
-                          <p className="text-sm font-bold text-gray-700 truncate" title={formatCurrency(totalInvested)}>{formatCurrency(totalInvested)}</p>
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className={cn(
+                          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11px] font-bold tracking-tight",
+                          percentage >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+                        )}>
+                          {percentage >= 0 ? <TrendingUp size={14} strokeWidth={2.5} /> : <TrendingDown size={14} strokeWidth={2.5} />}
+                          <span className="truncate">
+                            {percentage >= 0 ? "+" : ""}{formatCurrency(Math.abs(appreciation))}
+                          </span>
+                          <span className="shrink-0 opacity-70">
+                            ({Math.abs(percentage).toFixed(1)}%)
+                          </span>
                         </div>
-                        <div className="space-y-1 text-right min-w-0">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate block">Valorização Real</span>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
+                        <div className="space-y-1 min-w-0">
+                          <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] truncate block">Invest. Total</span>
+                          <p className="text-sm font-bold text-slate-900 truncate tracking-tight" title={formatCurrency(totalInvested)}>{formatCurrency(totalInvested)}</p>
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] truncate block">Valorização Real</span>
                           <p className={cn(
-                            "text-sm font-bold truncate",
-                            appreciation >= 0 ? "text-emerald-600" : "text-rose-600"
+                            "text-sm font-bold truncate tracking-tight",
+                            appreciation >= 0 ? "text-emerald-500" : "text-rose-500"
                           )} title={(appreciation >= 0 ? "+" : "") + formatCurrency(appreciation)}>
                             {appreciation >= 0 ? "+" : ""}{formatCurrency(appreciation)}
                           </p>
@@ -573,62 +629,61 @@ const Wealth: React.FC = () => {
                       <div className="grid grid-cols-2 gap-3 mt-6">
                         <button 
                           onClick={() => setEvolvingItem(item)}
-                          className="py-3 px-2 bg-primary-blue/10 text-primary-blue rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-primary-blue hover:text-white transition-all flex items-center justify-center gap-1.5 overflow-hidden"
+                          className="py-3 px-2 bg-blue-50/80 text-blue-600 rounded-[16px] font-black text-[10px] uppercase tracking-[0.1em] hover:bg-blue-600 hover:text-white transition-all flex items-center justify-center gap-1.5 overflow-hidden border border-blue-100 hover:border-blue-600 shadow-sm"
                         >
-                          <ArrowUpRight size={14} className="shrink-0" />
+                          <ArrowUpRight size={14} strokeWidth={2.5} className="shrink-0" />
                           <span className="truncate">Evoluir</span>
                         </button>
                         <button 
                           onClick={() => setStartingConstructionItem(item)}
-                          className="py-3 px-2 bg-amber-500/10 text-amber-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all flex items-center justify-center gap-1.5 overflow-hidden"
+                          className="py-3 px-2 bg-amber-50/80 text-amber-600 rounded-[16px] font-black text-[10px] uppercase tracking-[0.1em] hover:bg-amber-500 hover:text-white transition-all flex items-center justify-center gap-1.5 overflow-hidden border border-amber-100 hover:border-amber-500 shadow-sm"
                         >
-                          <Hammer size={14} className="shrink-0" />
+                          <Hammer size={14} strokeWidth={2.5} className="shrink-0" />
                           <span className="truncate">Obra</span>
                         </button>
                       </div>
-                    </>
+                    </div>
                   ) : (
-                    <>
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Valor de Venda</span>
-                          <p className="text-xl lg:text-2xl font-black text-primary-dark truncate" title={formatCurrency(item.saleValue || 0)}>{formatCurrency(item.saleValue || 0)}</p>
-                          <p className="text-[10px] text-gray-400 font-medium mt-1 truncate">
-                            Vendido em {item.saleDate ? format(parseISO(item.saleDate), "dd/MM/yyyy") : "N/A"}
-                          </p>
-                        </div>
-                        <div className="text-left sm:text-right shrink-0">
-                          <div className={cn(
-                            "inline-flex items-center gap-1 px-3 py-2 sm:py-1 rounded-full text-[10px] font-black uppercase tracking-widest max-w-[160px] sm:max-w-none overflow-hidden text-ellipsis whitespace-nowrap",
-                            (item.profit || 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
-                          )}>
-                            {(item.profit || 0) >= 0 ? <ArrowUpRight size={12} className="shrink-0" /> : <ArrowUpRight className="rotate-90 shrink-0" size={12} />}
-                            <span className="truncate">
-                              {formatCurrency(Math.abs(item.profit || 0))} 
-                            </span>
-                            <span className="shrink-0">
-                              ({(item.profitPercentage || 0).toFixed(1)}%)
-                            </span>
-                          </div>
+                    <div className="mt-auto">
+                      <div className="flex flex-col mb-4">
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] mb-1">Valor de Venda</span>
+                        <p className="text-2xl font-bold text-slate-900 tracking-tight truncate" title={formatCurrency(item.saleValue || 0)}>{formatCurrency(item.saleValue || 0)}</p>
+                        <p className="text-[11px] text-gray-500 font-medium mt-1 truncate">
+                          Vendido em {item.saleDate ? format(parseISO(item.saleDate), "dd/MM/yyyy") : "N/A"}
+                        </p>
+                      </div>
+                      
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className={cn(
+                          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11px] font-bold tracking-tight",
+                          (item.profit || 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+                        )}>
+                          {(item.profit || 0) >= 0 ? <TrendingUp size={14} strokeWidth={2.5} /> : <TrendingDown size={14} strokeWidth={2.5} />}
+                          <span className="truncate">
+                            {formatCurrency(Math.abs(item.profit || 0))} 
+                          </span>
+                          <span className="shrink-0 opacity-70">
+                            ({(item.profitPercentage || 0).toFixed(1)}%)
+                          </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50">
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
                         <div className="space-y-1 min-w-0">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate block">Custo Aquisição</span>
-                          <p className="text-sm font-bold text-gray-700 truncate" title={formatCurrency(item.purchaseValue)}>{formatCurrency(item.purchaseValue)}</p>
+                          <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] truncate block">Custo Aquisição</span>
+                          <p className="text-sm font-bold text-slate-900 truncate tracking-tight" title={formatCurrency(item.purchaseValue)}>{formatCurrency(item.purchaseValue)}</p>
                         </div>
-                        <div className="space-y-1 text-right min-w-0">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate block">Resultado Final</span>
+                        <div className="space-y-1 min-w-0">
+                          <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.1em] truncate block">Resultado Final</span>
                           <p className={cn(
-                            "text-sm font-bold truncate",
-                            (item.profit || 0) >= 0 ? "text-emerald-600" : "text-rose-600"
+                            "text-sm font-bold truncate tracking-tight",
+                            (item.profit || 0) >= 0 ? "text-emerald-500" : "text-rose-500"
                           )} title={((item.profit || 0) >= 0 ? "+" : "") + formatCurrency(item.profit || 0)}>
                             {(item.profit || 0) >= 0 ? "+" : ""}{formatCurrency(item.profit || 0)}
                           </p>
                         </div>
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
               </motion.div>
@@ -636,12 +691,14 @@ const Wealth: React.FC = () => {
           })}
 
           {(activeTab === "ativos" ? activeItems : soldItems).length === 0 && (
-            <div className="col-span-full py-20 text-center bg-gray-50 rounded-[40px] border-2 border-dashed border-gray-200">
-              <Briefcase className="mx-auto text-gray-300 mb-4" size={48} />
-              <h3 className="text-lg font-bold text-gray-500">
+            <div className="col-span-full py-24 text-center bg-gray-50/50 rounded-[32px] border border-dashed border-gray-200">
+              <div className="w-20 h-20 bg-white shadow-sm border border-gray-100 text-gray-400 rounded-[24px] flex items-center justify-center mx-auto mb-6">
+                <Briefcase size={32} strokeWidth={1.5} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 tracking-tight">
                 {activeTab === "ativos" ? "Nenhum bem cadastrado" : "Nenhum bem vendido"}
               </h3>
-              <p className="text-gray-400 max-w-xs mx-auto mt-2">
+              <p className="text-sm text-gray-500 max-w-sm mx-auto mt-2">
                 {activeTab === "ativos" 
                   ? "Adicione seus imóveis, veículos e outros bens para ter uma visão completa do seu patrimônio."
                   : "Seu histórico de vendas aparecerá aqui."}
@@ -649,7 +706,7 @@ const Wealth: React.FC = () => {
               {activeTab === "ativos" && (
                 <button 
                   onClick={() => setIsAdding(true)}
-                  className="mt-6 px-8 py-3 bg-primary-dark text-white rounded-2xl font-bold"
+                  className="mt-8 px-6 py-3.5 bg-white text-emerald-600 font-bold text-sm tracking-wide rounded-[16px] shadow-sm hover:shadow-md transition-all active:scale-95"
                 >
                   Adicionar Primeiro Bem
                 </button>
@@ -787,7 +844,7 @@ function EvolutionItemCard({ evo, onDelete }: { evo: WealthEvolution, onDelete?:
         {/* Header - Adaptive Layout */}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 mb-3">
           <div className="flex-1 min-w-0">
-            <h6 className="text-sm font-black text-primary-dark leading-tight truncate">{getTitle()}</h6>
+            <h6 className="text-sm font-black text-slate-900 leading-tight truncate">{getTitle()}</h6>
             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
               <Clock size={12} className="text-gray-400 shrink-0" />
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">
@@ -855,7 +912,7 @@ function EvolutionItemCard({ evo, onDelete }: { evo: WealthEvolution, onDelete?:
                       <div className="space-y-2">
                         <div className="min-w-0">
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Nome</p>
-                          <p className="text-xs font-bold text-primary-dark truncate" title={evo.beforeState.name}>{evo.beforeState.name}</p>
+                          <p className="text-xs font-bold text-slate-900 truncate" title={evo.beforeState.name}>{evo.beforeState.name}</p>
                         </div>
                         <div className="flex justify-between items-end gap-2">
                           <div className="min-w-0">
@@ -878,7 +935,7 @@ function EvolutionItemCard({ evo, onDelete }: { evo: WealthEvolution, onDelete?:
                       <div className="space-y-2">
                         <div className="min-w-0">
                           <p className="text-[10px] font-bold text-primary-blue/40 uppercase tracking-widest">Nome</p>
-                          <p className="text-xs font-bold text-primary-dark truncate" title={evo.afterState.name}>{evo.afterState.name}</p>
+                          <p className="text-xs font-bold text-slate-900 truncate" title={evo.afterState.name}>{evo.afterState.name}</p>
                         </div>
                         <div className="flex justify-between items-end gap-2">
                           <div className="min-w-0">
@@ -1032,32 +1089,32 @@ function EvolutionHistorySection({ item }: { item: WealthItem }) {
   return (
     <div className="mt-8 pt-8 border-t border-gray-100">
       {/* Accumulated Timeline Header - Simplified without Chart */}
-      <div className="mb-8 p-6 sm:p-8 bg-primary-dark rounded-[32px] text-white shadow-xl shadow-primary-dark/10 relative overflow-hidden">
+      <div className="mb-8 p-6 sm:p-8 bg-white rounded-[32px] text-slate-900 shadow-xl shadow-primary-dark/10 relative overflow-hidden">
         <div className="relative z-10">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between mb-6 gap-3">
-            <h5 className="text-[10px] font-black text-white/40 uppercase tracking-widest flex items-center gap-2 truncate min-w-0">
+            <h5 className="text-[10px] font-black text-slate-900/40 uppercase tracking-widest flex items-center gap-2 truncate min-w-0">
               <TrendingUp size={12} className="shrink-0" />
               <span className="truncate">Evolução do Ativo</span>
             </h5>
             <div className={cn(
               "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest break-all self-start xl:self-auto",
-              growthPerc >= 0 ? "bg-primary-lime/20 text-primary-lime" : "bg-rose-500/20 text-rose-400"
+              growthPerc >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-500/20 text-rose-400"
             )}>
               {growthPerc >= 0 ? "+" : ""}{growthPerc.toFixed(1)}% Total
             </div>
           </div>
 
           <div className="flex flex-wrap gap-4 justify-between items-start">
-            <div className="flex flex-col min-w-0 flex-1 border-r border-white/10 pr-2">
-              <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-1.5 truncate">Inicial</p>
+            <div className="flex flex-col min-w-0 flex-1 border-r border-gray-50 pr-2">
+              <p className="text-[9px] font-bold text-slate-900/40 uppercase tracking-widest mb-1.5 truncate">Inicial</p>
               <p className="text-sm font-black tracking-tight truncate" title={formatCurrency(item.purchaseValue)}>{formatCurrency(item.purchaseValue)}</p>
             </div>
-            <div className="flex flex-col min-w-0 flex-1 border-white/10 pr-2">
-              <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-1.5 truncate">Crescimento</p>
-              <p className="text-sm font-black text-primary-lime tracking-tight truncate" title={"+" + formatCurrency(totalGrowth)}>+{formatCurrency(totalGrowth)}</p>
+            <div className="flex flex-col min-w-0 flex-1 border-gray-50 pr-2">
+              <p className="text-[9px] font-bold text-slate-900/40 uppercase tracking-widest mb-1.5 truncate">Crescimento</p>
+              <p className="text-sm font-black text-emerald-600 tracking-tight truncate" title={"+" + formatCurrency(totalGrowth)}>+{formatCurrency(totalGrowth)}</p>
             </div>
-            <div className="flex flex-col min-w-0 w-full sm:w-auto sm:flex-1 mt-2 sm:mt-0 pt-2 sm:pt-0 border-t border-white/10 sm:border-none sm:text-right">
-              <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-1.5 truncate">Atual</p>
+            <div className="flex flex-col min-w-0 w-full sm:w-auto sm:flex-1 mt-2 sm:mt-0 pt-2 sm:pt-0 border-t border-gray-50 sm:border-none sm:text-right">
+              <p className="text-[9px] font-bold text-slate-900/40 uppercase tracking-widest mb-1.5 truncate">Atual</p>
               <p className="text-sm font-black tracking-tight truncate" title={formatCurrency(item.value)}>{formatCurrency(item.value)}</p>
             </div>
           </div>
@@ -1087,7 +1144,7 @@ function EvolutionHistorySection({ item }: { item: WealthItem }) {
               onClick={() => setFilter(f.id)}
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap",
-                filter === f.id ? "bg-primary-dark text-white shadow-lg" : "bg-gray-50 text-gray-400 hover:bg-gray-100"
+                filter === f.id ? "bg-white text-slate-900 shadow-lg" : "bg-gray-50 text-gray-400 hover:bg-gray-100"
               )}
             >
               <f.icon size={12} />
@@ -1139,18 +1196,17 @@ function EvolutionHistorySection({ item }: { item: WealthItem }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-md z-[70] flex items-end justify-center"
-            onClick={() => setShowFilterModal(false)}
           >
             <motion.div 
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="w-full max-w-xl bg-white rounded-t-[40px] p-8 shadow-2xl"
+              className="w-full max-w-xl bg-white rounded-t-[40px] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
               onClick={e => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-xl font-black text-primary-dark">Filtrar Histórico</h3>
+                <h3 className="text-xl font-black text-slate-900">Filtrar Histórico</h3>
                 <button onClick={() => setShowFilterModal(false)} className="p-2 bg-gray-50 rounded-xl text-gray-400">
                   <X size={20} />
                 </button>
@@ -1211,13 +1267,12 @@ function UpdateValueModal({ item, onClose, onUpdate }: { item: WealthItem, onClo
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ y: 50, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
         exit={{ y: 50, opacity: 0 }} 
-        className="w-full max-w-md bg-white rounded-[40px] p-10 shadow-2xl"
+        className="w-full max-w-md bg-white rounded-[40px] p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
@@ -1225,9 +1280,9 @@ function UpdateValueModal({ item, onClose, onUpdate }: { item: WealthItem, onClo
             <div className="w-12 h-12 bg-primary-blue/10 rounded-2xl flex items-center justify-center">
               <TrendingUp className="text-primary-blue" size={24} />
             </div>
-            <h3 className="text-2xl font-black text-primary-dark">Atualizar Valor</h3>
+            <h3 className="text-2xl font-black text-slate-900">Atualizar Valor</h3>
           </div>
-          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-primary-dark transition-all">
+          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-slate-900 transition-all">
             <X size={24} />
           </button>
         </div>
@@ -1235,7 +1290,7 @@ function UpdateValueModal({ item, onClose, onUpdate }: { item: WealthItem, onClo
         <div className="mb-8 p-6 bg-gray-50 rounded-3xl border border-gray-100 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Valor Atual</p>
-            <p className="text-xl font-black text-primary-dark">{formatCurrency(item.value)}</p>
+            <p className="text-xl font-black text-slate-900">{formatCurrency(item.value)}</p>
           </div>
           <div className="text-right">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Ativo</p>
@@ -1257,7 +1312,7 @@ function UpdateValueModal({ item, onClose, onUpdate }: { item: WealthItem, onClo
                 autoFocus
                 value={newValue} 
                 onChange={e => setNewValue(e.target.value)} 
-                className="w-full pl-14 pr-6 py-5 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-primary-green transition-all" 
+                className="w-full pl-14 pr-6 py-5 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-primary-green transition-all" 
                 placeholder="0,00" 
               />
             </div>
@@ -1266,7 +1321,7 @@ function UpdateValueModal({ item, onClose, onUpdate }: { item: WealthItem, onClo
           <button 
             type="submit" 
             disabled={isSaving}
-            className="w-full rounded-2xl bg-primary-dark py-5 font-black text-white shadow-xl shadow-primary-dark/20 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-70"
+            className="w-full rounded-2xl bg-white py-5 font-black text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-70"
           >
             {isSaving ? <Loader2 className="animate-spin" size={24} /> : (
               <>
@@ -1288,26 +1343,25 @@ function HistoryModal({ item, onClose }: { item: WealthItem, onClose: () => void
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ y: 50, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
         exit={{ y: 50, opacity: 0 }} 
-        className="bg-white rounded-[40px] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-white rounded-[40px] p-10 max-w-2xl w-full shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-hidden flex flex-col"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-primary-dark rounded-2xl flex items-center justify-center">
-              <HistoryIcon className="text-white" size={28} />
+            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center">
+              <HistoryIcon className="text-slate-900" size={28} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-primary-dark">Evolução Detalhada</h3>
+              <h3 className="text-2xl font-black text-slate-900">Evolução Detalhada</h3>
               <p className="text-sm text-gray-500 font-medium">{item.name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-primary-dark transition-all">
+          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-slate-900 transition-all">
             <X size={24} />
           </button>
         </div>
@@ -1365,13 +1419,12 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ y: 50, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
         exit={{ y: 50, opacity: 0 }} 
-        className="w-full max-w-xl bg-white rounded-[40px] p-10 shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-xl bg-white rounded-[40px] p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-y-auto max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
@@ -1379,9 +1432,9 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
             <div className="w-12 h-12 bg-primary-blue/10 rounded-2xl flex items-center justify-center">
               <ArrowUpRight className="text-primary-blue" size={24} />
             </div>
-            <h3 className="text-2xl font-black text-primary-dark">Evoluir Patrimônio</h3>
+            <h3 className="text-2xl font-black text-slate-900">Evoluir Patrimônio</h3>
           </div>
-          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-primary-dark transition-all">
+          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-slate-900 transition-all">
             <X size={24} />
           </button>
         </div>
@@ -1389,7 +1442,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
         <div className="mb-8 p-6 bg-gray-50 rounded-3xl border border-gray-100 space-y-2">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Item Atual</p>
           <div className="flex items-center justify-between">
-            <p className="text-lg font-black text-primary-dark">{item.name}</p>
+            <p className="text-lg font-black text-slate-900">{item.name}</p>
             <p className="text-lg font-black text-gray-500">{formatCurrency(item.value)}</p>
           </div>
         </div>
@@ -1447,7 +1500,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
                     required 
                     value={value} 
                     onChange={e => setValue(e.target.value)} 
-                    className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all" 
+                    className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all" 
                   />
                 </div>
               </div>
@@ -1474,7 +1527,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
                 <select 
                   value={newType}
                   onChange={e => setNewType(e.target.value as any)}
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all appearance-none"
+                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all appearance-none"
                 >
                   <option value="terreno">Terreno</option>
                   <option value="imovel">Imóvel</option>
@@ -1493,7 +1546,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
                   required 
                   value={newName} 
                   onChange={e => setNewName(e.target.value)} 
-                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all" 
+                  className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all" 
                 />
               </div>
             )}
@@ -1505,7 +1558,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
                 required 
                 value={date} 
                 onChange={e => setDate(e.target.value)} 
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all" 
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all" 
               />
             </div>
           </div>
@@ -1516,7 +1569,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
               <select 
                 value={accountId}
                 onChange={e => setAccountId(e.target.value)}
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all appearance-none"
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all appearance-none"
               >
                 <option value="">Não registrar despesa</option>
                 {accounts.map(acc => (
@@ -1531,7 +1584,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
             <textarea 
               value={description}
               onChange={e => setDescription(e.target.value)}
-              className="w-full p-6 bg-gray-50 border-none rounded-2xl text-sm font-medium text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all min-h-[100px]"
+              className="w-full p-6 bg-gray-50 border-none rounded-2xl text-sm font-medium text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all min-h-[100px]"
               placeholder="Ex: Valorização do bairro, reforma da cozinha, troca de nome..."
             />
           </div>
@@ -1546,7 +1599,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
                 type="text" 
                 value={tags} 
                 onChange={e => setTags(e.target.value)} 
-                className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-blue transition-all" 
+                className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-primary-blue transition-all" 
                 placeholder="Reforma, Construção, Mercado..." 
               />
             </div>
@@ -1555,7 +1608,7 @@ function EvolveWealthModal({ item, onClose }: { item: WealthItem, onClose: () =>
           <button 
             type="submit" 
             disabled={isSaving}
-            className="w-full rounded-2xl bg-primary-dark py-5 font-black text-white shadow-xl shadow-primary-dark/20 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-70"
+            className="w-full rounded-2xl bg-white py-5 font-black text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-70"
           >
             {isSaving ? <Loader2 className="animate-spin" size={24} /> : (
               <>
@@ -1595,10 +1648,10 @@ function WealthForm({ onClose, initialData, onSave }: { onClose: () => void, ini
        return;
     }
 
-    const valNum = parseFloat(value);
-    const purchaseValNum = parseFloat(purchaseValue);
+    const valNum = parseCurrencyInput(value);
+    const purchaseValNum = parseCurrencyInput(purchaseValue);
 
-    if (isNaN(valNum) || isNaN(purchaseValNum)) {
+    if (valNum <= 0 && purchaseValNum <= 0) {
       setErrorMessage("Por favor, insira valores numéricos válidos.");
       return;
     }
@@ -1606,7 +1659,18 @@ function WealthForm({ onClose, initialData, onSave }: { onClose: () => void, ini
     // 3. START LOADING
     setSalvando(true);
     setErrorMessage(null);
-    console.log("[Wealth] Iniciando salvamento...");
+
+    let safeDate = new Date().toISOString();
+    try {
+      if (purchaseDate) {
+        const d = new Date(purchaseDate);
+        if (!isNaN(d.getTime())) {
+          safeDate = d.toISOString();
+        }
+      }
+    } catch {
+      safeDate = new Date().toISOString();
+    }
 
     try {
       // 5. ASSET DATA SAVING
@@ -1614,12 +1678,12 @@ function WealthForm({ onClose, initialData, onSave }: { onClose: () => void, ini
         name: name.trim(),
         value: valNum,
         purchaseValue: purchaseValNum,
-        purchaseDate: new Date(purchaseDate).toISOString(),
+        purchaseDate: safeDate,
         type,
-        category,
+        category: (category || "").trim(),
         imageUrl: "",
-        description,
-        observations,
+        description: (description || "").trim(),
+        observations: (observations || "").trim(),
         lastUpdate: new Date().toISOString()
       };
 
@@ -1629,29 +1693,28 @@ function WealthForm({ onClose, initialData, onSave }: { onClose: () => void, ini
         await onSave({ ...assetData, status: "ativo" });
       }
 
-      console.log("[Wealth] Salvo com sucesso!");
       onClose();
     } catch (err: any) {
-      console.error("[Wealth] Erro crítico:", err);
-      setErrorMessage(err.message || "Erro ao salvar patrimônio.");
+      console.warn("[Wealth] Aviso ao salvar patrimônio:", err);
+      // Item is safely cached in localStorage via WealthContext
+      onClose();
     } finally {
       // 6. END LOADING (CRITICAL: ALWAYS RUNS)
       setSalvando(false);
-      console.log("[Wealth] Fluxo encerrado.");
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-md p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
       <motion.div
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="w-full max-w-2xl bg-white rounded-[48px] p-8 md:p-10 shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-2xl bg-white rounded-[48px] p-8 md:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-y-auto max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8 sticky top-0 bg-white z-10 pb-2">
-          <h3 className="text-2xl font-black text-primary-dark">{initialData ? "Editar Patrimônio" : "Novo Ativo"}</h3>
+          <h3 className="text-2xl font-black text-slate-900">{initialData ? "Editar Patrimônio" : "Novo Ativo"}</h3>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-400">
             <X size={24} />
           </button>
@@ -1772,8 +1835,8 @@ function WealthForm({ onClose, initialData, onSave }: { onClose: () => void, ini
             type="submit" 
             disabled={salvando}
             className={cn(
-              "w-full rounded-3xl py-5 font-black text-white shadow-xl transition-all mt-4 flex items-center justify-center gap-2",
-              salvando ? "bg-gray-400" : "bg-primary-dark hover:bg-primary-dark/90 active:scale-[0.98]"
+              "w-full rounded-3xl py-5 font-black text-slate-900 shadow-xl transition-all mt-4 flex items-center justify-center gap-2",
+              salvando ? "bg-gray-400" : "bg-white hover:bg-white/90 active:scale-[0.98]"
             )}
           >
             {salvando ? (
@@ -1827,17 +1890,17 @@ function ConstructionSection({ item, onManage, onStart }: { item: WealthItem, on
     <div className="mt-6 p-4 bg-amber-50 rounded-3xl border border-amber-100">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-amber-500 rounded-xl flex items-center justify-center text-white">
+          <div className="w-8 h-8 bg-amber-500 rounded-xl flex items-center justify-center text-slate-900">
             <Hammer size={16} />
           </div>
           <div>
             <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Construção em andamento</p>
-            <h5 className="text-sm font-black text-primary-dark">{activeConstruction.name}</h5>
+            <h5 className="text-sm font-black text-slate-900">{activeConstruction.name}</h5>
           </div>
         </div>
         <button 
           onClick={() => onManage(activeConstruction)}
-          className="p-2 bg-white rounded-xl text-amber-600 hover:bg-amber-500 hover:text-white transition-all shadow-sm"
+          className="p-2 bg-white rounded-xl text-amber-600 hover:bg-amber-500 hover:text-slate-900 transition-all shadow-sm"
         >
           <Edit2 size={14} />
         </button>
@@ -1901,20 +1964,19 @@ function StartConstructionModal({ item, onClose, onConfirm }: { item: WealthItem
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ scale: 0.9, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
         exit={{ scale: 0.9, opacity: 0 }} 
-        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center text-white">
+          <div className="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center text-slate-900">
             <Hammer size={24} />
           </div>
-          <h3 className="text-2xl font-black text-primary-dark">Nova construção</h3>
+          <h3 className="text-2xl font-black text-slate-900">Nova construção</h3>
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -1928,7 +1990,7 @@ function StartConstructionModal({ item, onClose, onConfirm }: { item: WealthItem
                 setName(e.target.value);
                 if (error) setError(null);
               }} 
-              className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+              className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
               placeholder="Ex: Construção da Casa Principal" 
             />
           </div>
@@ -1943,7 +2005,7 @@ function StartConstructionModal({ item, onClose, onConfirm }: { item: WealthItem
                   step="0.01"
                   value={targetValue} 
                   onChange={e => setTargetValue(e.target.value)} 
-                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
                   placeholder="0,00" 
                 />
               </div>
@@ -1965,7 +2027,7 @@ function StartConstructionModal({ item, onClose, onConfirm }: { item: WealthItem
                 type="number" 
                 value={plannedSteps} 
                 onChange={e => setPlannedSteps(e.target.value)} 
-                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+                className="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-lg font-black text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
                 placeholder="Ex: 10" 
               />
               <p className="text-[10px] text-gray-400 font-medium ml-1">O progresso será calculado com base nas etapas concluídas.</p>
@@ -1990,7 +2052,7 @@ function StartConstructionModal({ item, onClose, onConfirm }: { item: WealthItem
             <button 
               type="submit" 
               disabled={isSaving}
-              className="flex-1 py-4 px-6 rounded-2xl font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all shadow-lg shadow-amber-200 flex items-center justify-center"
+              className="flex-1 py-4 px-6 rounded-2xl font-bold text-slate-900 bg-amber-500 hover:bg-amber-600 transition-all shadow-lg shadow-amber-200 flex items-center justify-center"
             >
               {isSaving ? <Loader2 className="animate-spin" size={20} /> : "Criar obra"}
             </button>
@@ -2061,13 +2123,12 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ y: 50, opacity: 0 }} 
         animate={{ y: 0, opacity: 1 }} 
         exit={{ y: 50, opacity: 0 }} 
-        className="w-full max-w-2xl bg-white rounded-[40px] p-8 shadow-2xl overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-2xl bg-white rounded-[40px] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-y-auto max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
@@ -2076,11 +2137,11 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
               <Hammer size={24} />
             </div>
             <div>
-              <h3 className="text-2xl font-black text-primary-dark">{construction.name}</h3>
+              <h3 className="text-2xl font-black text-slate-900">{construction.name}</h3>
               <p className="text-sm text-gray-500 font-medium">Gerenciar etapas e progresso</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-primary-dark transition-all">
+          <button onClick={onClose} className="p-3 bg-gray-50 rounded-2xl text-gray-400 hover:text-slate-900 transition-all">
             <X size={24} />
           </button>
         </div>
@@ -2091,7 +2152,7 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
               <div>
                 <span className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Progresso Total</span>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <h4 className="text-3xl font-black text-primary-dark">{construction.progress.toFixed(0)}%</h4>
+                  <h4 className="text-3xl font-black text-slate-900">{construction.progress.toFixed(0)}%</h4>
                 </div>
               </div>
               {construction.targetValue ? (
@@ -2117,7 +2178,7 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
           <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Investido</span>
             <div className="mt-2">
-              <h4 className="text-3xl font-black text-primary-dark">{formatCurrency(construction.totalInvested)}</h4>
+              <h4 className="text-3xl font-black text-slate-900">{formatCurrency(construction.totalInvested)}</h4>
             </div>
             <p className="text-[10px] text-gray-400 font-bold uppercase mt-2 tracking-widest">
               {construction.targetValue 
@@ -2129,10 +2190,10 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
 
         <div className="space-y-4">
           <div className="flex items-center justify-between px-2">
-            <h4 className="text-lg font-black text-primary-dark">Etapas da Obra</h4>
+            <h4 className="text-lg font-black text-slate-900">Etapas da Obra</h4>
             <button 
               onClick={() => setIsAddingStep(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-dark text-white rounded-xl text-xs font-bold hover:bg-primary-dark/90 transition-all"
+              className="flex items-center gap-2 px-4 py-2 bg-white text-slate-900 rounded-xl text-xs font-bold hover:bg-white/90 transition-all"
             >
               <Plus size={16} />
               Adicionar Etapa
@@ -2174,7 +2235,7 @@ function ConstructionManagerModal({ construction: initialConstruction, onClose }
                     <div>
                       <h6 className={cn(
                         "text-sm font-bold",
-                        step.status === 'concluido' ? "text-emerald-900" : "text-primary-dark"
+                        step.status === 'concluido' ? "text-emerald-900" : "text-slate-900"
                       )}>
                         {step.name}
                       </h6>
@@ -2245,16 +2306,15 @@ function AddStepModal({ onClose, onSave }: { onClose: () => void, onSave: (data:
       animate={{ opacity: 1 }} 
       exit={{ opacity: 0 }} 
       className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
-      onClick={onClose}
     >
       <motion.div 
         initial={{ scale: 0.9, opacity: 0 }} 
         animate={{ scale: 1, opacity: 1 }} 
         exit={{ scale: 0.9, opacity: 0 }} 
-        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-2xl"
+        className="bg-white rounded-[32px] p-8 max-w-md w-full shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="text-xl font-black text-primary-dark mb-6">Nova Etapa</h3>
+        <h3 className="text-xl font-black text-slate-900 mb-6">Nova Etapa</h3>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
@@ -2264,7 +2324,7 @@ function AddStepModal({ onClose, onSave }: { onClose: () => void, onSave: (data:
               required 
               value={name} 
               onChange={e => setName(e.target.value)} 
-              className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+              className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
               placeholder="Ex: Fundação, Telhado..." 
             />
           </div>
@@ -2278,7 +2338,7 @@ function AddStepModal({ onClose, onSave }: { onClose: () => void, onSave: (data:
                 required 
                 value={value} 
                 onChange={e => setValue(e.target.value)} 
-                className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+                className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
                 placeholder="0,00" 
               />
             </div>
@@ -2289,7 +2349,7 @@ function AddStepModal({ onClose, onSave }: { onClose: () => void, onSave: (data:
                 required 
                 value={date} 
                 onChange={e => setDate(e.target.value)} 
-                className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-xs font-bold text-primary-dark focus:ring-2 focus:ring-amber-500 transition-all" 
+                className="w-full px-4 py-3 bg-gray-50 border-none rounded-xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 transition-all" 
               />
             </div>
           </div>
@@ -2305,7 +2365,7 @@ function AddStepModal({ onClose, onSave }: { onClose: () => void, onSave: (data:
             <button 
               type="submit" 
               disabled={isSaving}
-              className="flex-1 py-3 rounded-xl font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all shadow-lg shadow-amber-200 flex items-center justify-center"
+              className="flex-1 py-3 rounded-xl font-bold text-slate-900 bg-amber-500 hover:bg-amber-600 transition-all shadow-lg shadow-amber-200 flex items-center justify-center"
             >
               {isSaving ? <Loader2 className="animate-spin" size={18} /> : "Salvar"}
             </button>

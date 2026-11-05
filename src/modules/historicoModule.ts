@@ -18,15 +18,18 @@ export const historico = {
 
   async buscarHistoricoPorTransacao(transactionId: string) {
     try {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return [];
       const historyRef = collection(db, "transactionHistory");
       const q = query(historyRef, 
+        where("userId", "==", uid),
         where("transactionId", "==", transactionId),
         orderBy("timestamp", "desc")
       );
       const snap = await getDocs(q);
       return snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as TransactionHistory));
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, "transactionHistory");
+      console.warn("Could not fetch transaction history:", error);
       return [];
     }
   },

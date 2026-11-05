@@ -72,7 +72,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
       {/* Header & Stats */}
       <div className="flex items-center justify-between px-1">
         <div>
-          <h2 className="text-2xl font-black tracking-tighter text-primary-dark uppercase italic">Faturas</h2>
+          <h2 className="text-2xl font-black tracking-tighter text-slate-900 uppercase italic">Faturas</h2>
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Controle de Gastos no Crédito</p>
         </div>
       </div>
@@ -102,7 +102,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
               className={cn(
                 "px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all",
                 filterStatus === status 
-                  ? "bg-primary-dark text-white shadow-lg shadow-primary-dark/20" 
+                  ? "bg-white text-slate-900 shadow-lg shadow-primary-dark/20" 
                   : "bg-white text-gray-400 border border-gray-100 hover:bg-gray-50"
               )}
             >
@@ -138,7 +138,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
             <div className="h-16 w-16 rounded-3xl bg-gray-50 text-gray-300 flex items-center justify-center mx-auto mb-4">
               <Calendar size={32} />
             </div>
-            <h3 className="text-lg font-black text-primary-dark tracking-tight mb-2">Nenhuma fatura encontrada</h3>
+            <h3 className="text-lg font-black text-slate-900 tracking-tight mb-2">Nenhuma fatura encontrada</h3>
             <p className="text-xs text-gray-400 font-bold uppercase tracking-widest max-w-[200px] mx-auto">
               Tente alterar os filtros para ver outras faturas.
             </p>
@@ -165,7 +165,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
                       {invoice.status === "paid" ? <CheckCircle2 size={24} /> : <Clock size={24} />}
                     </div>
                     <div>
-                      <h3 className="text-sm font-black text-primary-dark uppercase tracking-tight">
+                      <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">
                         {formatBillingPeriod(invoice.month, invoice.year)}
                       </h3>
                       <div className="flex items-center gap-2">
@@ -175,7 +175,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-black text-primary-dark tracking-tighter italic">
+                    <div className="text-lg font-black text-slate-900 tracking-tighter italic">
                       {formatCurrency(invoice.totalValue)}
                     </div>
                     <div className={cn(
@@ -204,7 +204,7 @@ export function Invoices({ cards: _cards, transactions: _transactions, accounts:
                       </div>
                     )}
                   </div>
-                  <ChevronRight size={16} className="text-gray-300 group-hover:text-primary-lime transition-colors" />
+                  <ChevronRight size={16} className="text-gray-300 group-hover:text-emerald-600 transition-colors" />
                 </div>
               </motion.div>
             );
@@ -245,12 +245,12 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm px-4 pb-8" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm px-4 pb-8">
       <motion.div 
         initial={{ y: "100%" }} 
         animate={{ y: 0 }} 
         exit={{ y: "100%" }} 
-        className="w-full max-w-2xl rounded-[40px] bg-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" 
+        className="w-full max-w-2xl rounded-[40px] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col max-h-[90vh]" 
         onClick={e => e.stopPropagation()}
       >
         <div className="p-8 border-b border-gray-100">
@@ -263,7 +263,7 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
                 {invoice.status === "paid" ? <CheckCircle2 size={32} /> : <Clock size={32} />}
               </div>
               <div>
-                <h3 className="text-xl font-black text-primary-dark uppercase tracking-tighter italic">
+                <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">
                   Fatura {formatBillingPeriod(invoice.month, invoice.year)}
                 </h3>
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
@@ -279,7 +279,7 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 rounded-3xl bg-gray-50 border border-gray-100">
               <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1">Valor Total</p>
-              <p className="text-2xl font-black text-primary-dark tracking-tighter italic">{formatCurrency(invoice.totalValue)}</p>
+              <p className="text-2xl font-black text-slate-900 tracking-tighter italic">{formatCurrency(invoice.totalValue)}</p>
             </div>
             <div className="p-4 rounded-3xl bg-gray-50 border border-gray-100">
               <p className="text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1">Status</p>
@@ -296,7 +296,7 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
           </div>
 
           {invoice.status !== 'paid' && (
-            <div className="mt-4 p-4 rounded-3xl bg-primary-dark text-white">
+            <div className="mt-4 p-4 rounded-3xl bg-white text-slate-900">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="text-[10px] font-black uppercase tracking-widest opacity-60">Pagar Fatura</h4>
                 <div className="h-6 w-6 rounded-full bg-white/10 flex items-center justify-center">
@@ -312,9 +312,9 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
                     onChange={(e) => setPaymentAccountId(e.target.value)}
                     className="w-full h-10 rounded-xl bg-white/10 border border-white/20 px-3 text-xs font-bold focus:outline-none focus:border-white/40"
                   >
-                    <option value="" className="text-primary-dark">Selecionar conta...</option>
+                    <option value="" className="text-slate-900">Selecionar conta...</option>
                     {accounts.map(acc => (
-                      <option key={acc.id} value={acc.id} className="text-primary-dark">
+                      <option key={acc.id} value={acc.id} className="text-slate-900">
                         {acc.name} ({formatCurrency(acc.balance)})
                       </option>
                     ))}
@@ -330,7 +330,7 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
                       placeholder={invoice.totalValue.toString()}
-                      className="w-full h-10 rounded-xl bg-white/10 border border-white/20 pl-8 pr-3 text-xs font-bold focus:outline-none focus:border-white/40 placeholder:text-white/20"
+                      className="w-full h-10 rounded-xl bg-white/10 border border-white/20 pl-8 pr-3 text-xs font-bold focus:outline-none focus:border-white/40 placeholder:text-slate-900/20"
                     />
                   </div>
                 </div>
@@ -338,7 +338,7 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
                 <button 
                   onClick={handlePayInvoice}
                   disabled={!paymentAccountId || !paymentAmount}
-                  className="w-full h-10 rounded-xl bg-white text-primary-dark text-xs font-black uppercase tracking-widest hover:bg-opacity-90 transition-all disabled:opacity-50"
+                  className="w-full h-10 rounded-xl bg-white text-slate-900 text-xs font-black uppercase tracking-widest hover:bg-opacity-90 transition-all disabled:opacity-50"
                 >
                   Confirmar Pagamento
                 </button>
@@ -364,14 +364,14 @@ function InvoiceDetails({ invoice, card, transactions, accounts, onClose }: { in
                         <CreditCard size={20} />
                       </div>
                       <div>
-                        <p className="text-xs font-black text-primary-dark">{t.establishment || t.category}</p>
+                        <p className="text-xs font-black text-slate-900">{t.establishment || t.category}</p>
                         <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">
                           {new Date(t.date).toLocaleDateString("pt-BR")}
                           {t.installment && ` • ${t.currentInstallment}/${t.totalInstallments}`}
                         </p>
                       </div>
                     </div>
-                    <div className="text-sm font-black text-primary-dark">
+                    <div className="text-sm font-black text-slate-900">
                       {formatCurrency(t.value)}
                     </div>
                   </div>

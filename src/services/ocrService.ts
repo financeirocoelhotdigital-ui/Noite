@@ -1,6 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+import { generateContentServer, Type } from "./geminiClient";
 
 export interface ExtractedReceiptData {
   establishment: string;
@@ -33,38 +31,43 @@ export const extractDataFromReceipt = async (base64Image: string, availableCateg
     },
   };
 
-  const response = await ai.models.generateContent({
-    model: "gemini-3.1-pro-preview",
-    contents: { parts: [imagePart, { text: prompt }] },
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          rawText: { type: Type.STRING },
-          establishment: { type: Type.STRING },
-          date: { type: Type.STRING },
-          total: { type: Type.NUMBER },
-          items: {
-            type: Type.ARRAY,
+  try {
+    const response = await generateContentServer({
+      model: "gemini-3.8-flash",
+      contents: { parts: [imagePart, { text: prompt }] },
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            rawText: { type: Type.STRING },
+            establishment: { type: Type.STRING },
+            date: { type: Type.STRING },
+            total: { type: Type.NUMBER },
             items: {
-              type: Type.OBJECT,
-              properties: {
-                name: { type: Type.STRING },
-                value: { type: Type.NUMBER },
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  name: { type: Type.STRING },
+                  value: { type: Type.NUMBER },
+                },
+                required: ["name", "value"],
               },
-              required: ["name", "value"],
             },
+            category: { type: Type.STRING },
           },
-          category: { type: Type.STRING },
+          required: ["rawText", "establishment", "date", "total", "items"],
         },
-        required: ["rawText", "establishment", "date", "total", "items"],
       },
-    },
-  });
+    });
 
-  const text = response.text;
-  if (!text) throw new Error("Could not extract data from receipt");
+    const text = response.text;
+    if (!text) throw new Error("Could not extract data from receipt");
 
-  return JSON.parse(text) as ExtractedReceiptData;
+    return JSON.parse(text) as ExtractedReceiptData;
+  } catch (error) {
+    console.warn("Notice in receipt OCR:", error);
+    throw new Error("Erro ao processar imagem da nota fiscal.");
+  }
 };

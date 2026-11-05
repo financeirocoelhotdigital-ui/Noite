@@ -1,5 +1,5 @@
 import { db, handleFirestoreError, OperationType } from "../lib/firebase";
-import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, where, orderBy } from "firebase/firestore";
+import { collection, addDoc, updateDoc, deleteDoc, doc, getDoc, getDocs, query, where, orderBy } from "firebase/firestore";
 import { Construction, ConstructionStep } from "../types";
 import { cleanData } from "../lib/utils";
 
@@ -36,10 +36,9 @@ export const constructionModule = {
 
   async getConstruction(id: string) {
     try {
-      const docRef = doc(db, "constructions", id);
-      const snapshot = await getDocs(query(collection(db, "constructions"), where("__name__", "==", id)));
-      if (snapshot.empty) return null;
-      return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Construction;
+      const docSnap = await getDoc(doc(db, "constructions", id));
+      if (!docSnap.exists()) return null;
+      return { id: docSnap.id, ...docSnap.data() } as Construction;
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, `constructions/${id}`);
       throw error;

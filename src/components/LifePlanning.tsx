@@ -83,6 +83,11 @@ export function LifePlanning({ user, profile }: any) {
     date: new Date().toISOString().split('T')[0]
   });
 
+  // Calculate estimated baseline wealth from accounts
+  const estimatedWealth = useMemo(() => {
+    return (accounts || []).reduce((acc, a) => acc + (a.balance || 0), 0);
+  }, [accounts]);
+
   useEffect(() => {
     if (lifePlan) {
       setFormData({
@@ -92,10 +97,17 @@ export function LifePlanning({ user, profile }: any) {
         currentIncome: lifePlan.currentIncome,
         currentExpenses: lifePlan.currentExpenses,
         currentWealth: lifePlan.currentWealth,
-        linkedGoalIds: lifePlan.linkedGoalIds
+        linkedGoalIds: lifePlan.linkedGoalIds || []
       });
+    } else if (estimatedWealth > 0 && formData.currentWealth === 0) {
+      setFormData(prev => ({
+        ...prev,
+        currentWealth: Math.max(0, estimatedWealth),
+        currentIncome: prev.currentIncome || 0,
+        currentExpenses: prev.currentExpenses || 0
+      }));
     }
-  }, [lifePlan]);
+  }, [lifePlan, estimatedWealth]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,7 +140,7 @@ export function LifePlanning({ user, profile }: any) {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <RefreshCw className="w-8 h-8 text-primary-lime animate-spin" />
+        <RefreshCw className="w-8 h-8 text-emerald-600 animate-spin" />
       </div>
     );
   }
@@ -136,10 +148,10 @@ export function LifePlanning({ user, profile }: any) {
   if (!lifePlan && !isCreating) {
     return (
       <div className="max-w-4xl mx-auto text-center py-20 px-6">
-        <div className="w-24 h-24 bg-primary-lime/10 rounded-full flex items-center justify-center mx-auto mb-8">
-          <Heart className="w-12 h-12 text-primary-lime" />
+        <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-8">
+          <Heart className="w-12 h-12 text-emerald-600" />
         </div>
-        <h1 className="text-4xl font-black text-primary-dark mb-4 tracking-tight">
+        <h1 className="text-4xl font-black text-slate-900 mb-4 tracking-tight">
           Desenhe o Futuro que Você Merece
         </h1>
         <p className="text-xl text-gray-500 mb-12 max-w-2xl mx-auto leading-relaxed">
@@ -147,7 +159,7 @@ export function LifePlanning({ user, profile }: any) {
         </p>
         <button
           onClick={() => setIsCreating(true)}
-          className="bg-primary-dark text-white px-10 py-5 rounded-3xl font-bold text-lg shadow-2xl shadow-primary-dark/20 hover:scale-105 transition-transform flex items-center gap-3 mx-auto"
+          className="bg-white text-slate-900 px-10 py-5 rounded-3xl font-bold text-lg shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-primary-dark/20 hover:scale-105 transition-transform flex items-center gap-3 mx-auto"
         >
           <Plus size={24} />
           Começar Meu Planejamento
@@ -160,11 +172,11 @@ export function LifePlanning({ user, profile }: any) {
     return (
       <div className="max-w-2xl mx-auto p-8 bg-white rounded-5xl premium-shadow border border-gray-100">
         <div className="flex items-center gap-4 mb-8">
-          <div className="w-12 h-12 bg-primary-lime rounded-2xl flex items-center justify-center">
-            <Heart className="w-6 h-6 text-primary-dark" />
+          <div className="w-12 h-12 bg-emerald-500 rounded-2xl flex items-center justify-center">
+            <Heart className="w-6 h-6 text-slate-900" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-primary-dark tracking-tight">Configurar Plano de Vida</h2>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Configurar Plano de Vida</h2>
             <p className="text-sm text-gray-400 font-medium">Defina as bases da sua jornada estratégica</p>
           </div>
         </div>
@@ -248,7 +260,7 @@ export function LifePlanning({ user, profile }: any) {
                   className={cn(
                     "flex items-center gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer",
                     formData.linkedGoalIds.includes(goal.id)
-                      ? "border-primary-lime bg-primary-lime/5"
+                      ? "border-primary-lime bg-emerald-500/5"
                       : "border-gray-100 bg-white hover:border-gray-200"
                   )}
                 >
@@ -265,11 +277,11 @@ export function LifePlanning({ user, profile }: any) {
                   />
                   <div className={cn(
                     "w-5 h-5 rounded-full border-2 flex items-center justify-center",
-                    formData.linkedGoalIds.includes(goal.id) ? "border-primary-lime bg-primary-lime" : "border-gray-300"
+                    formData.linkedGoalIds.includes(goal.id) ? "border-primary-lime bg-emerald-500" : "border-gray-300"
                   )}>
-                    {formData.linkedGoalIds.includes(goal.id) && <Plus size={12} className="text-primary-dark" />}
+                    {formData.linkedGoalIds.includes(goal.id) && <Plus size={12} className="text-slate-900" />}
                   </div>
-                  <span className="text-sm font-bold text-primary-dark">{goal.name}</span>
+                  <span className="text-sm font-bold text-slate-900">{goal.name}</span>
                 </label>
               ))}
             </div>
@@ -285,7 +297,7 @@ export function LifePlanning({ user, profile }: any) {
             </button>
             <button
               type="submit"
-              className="flex-1 p-4 bg-primary-dark text-white rounded-2xl font-bold shadow-xl shadow-primary-dark/20 hover:scale-[1.02] transition-transform"
+              className="flex-1 p-4 bg-white text-slate-900 rounded-2xl font-bold shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:scale-[1.02] transition-transform"
             >
               Criar Plano
             </button>
@@ -299,28 +311,28 @@ export function LifePlanning({ user, profile }: any) {
     <div className="space-y-8 pb-20">
       {/* Header & Health Score */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-primary-dark p-8 rounded-5xl text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary-lime/10 rounded-full blur-3xl -mr-32 -mt-32" />
+        <div className="lg:col-span-2 bg-white p-8 rounded-5xl text-slate-900 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-50 rounded-full blur-3xl -mr-32 -mt-32" />
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-6">
-              <Heart className="text-primary-lime" size={24} />
+              <Heart className="text-emerald-600" size={24} />
               <h1 className="text-3xl font-black tracking-tight">{lifePlan?.name}</h1>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Horizonte</p>
-                <p className="text-xl font-black text-primary-lime">{lifePlan?.horizonYears} Anos</p>
+                <p className="text-xs font-bold text-slate-900/40 uppercase tracking-widest mb-1">Horizonte</p>
+                <p className="text-xl font-black text-emerald-600">{lifePlan?.horizonYears} Anos</p>
               </div>
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Perfil</p>
+                <p className="text-xs font-bold text-slate-900/40 uppercase tracking-widest mb-1">Perfil</p>
                 <p className="text-xl font-black capitalize">{lifePlan?.profile}</p>
               </div>
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Patrimônio</p>
+                <p className="text-xs font-bold text-slate-900/40 uppercase tracking-widest mb-1">Patrimônio</p>
                 <p className="text-xl font-black">{formatCurrency(lifePlan?.currentWealth || 0)}</p>
               </div>
               <div>
-                <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Metas</p>
+                <p className="text-xs font-bold text-slate-900/40 uppercase tracking-widest mb-1">Metas</p>
                 <p className="text-xl font-black">{lifePlan?.linkedGoalIds.length} Ativas</p>
               </div>
             </div>
@@ -353,7 +365,7 @@ export function LifePlanning({ user, profile }: any) {
               />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-3xl font-black text-primary-dark">{healthScore}</span>
+              <span className="text-3xl font-black text-slate-900">{healthScore}</span>
             </div>
           </div>
           <p className={cn(
@@ -371,7 +383,7 @@ export function LifePlanning({ user, profile }: any) {
       <div className="bg-white p-8 rounded-5xl premium-shadow border border-gray-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
           <div>
-            <h2 className="text-2xl font-black text-primary-dark tracking-tight">Projeção de Patrimônio</h2>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Projeção de Patrimônio</h2>
             <p className="text-sm text-gray-400 font-medium">Evolução estimada baseada no cenário {scenario}</p>
           </div>
           <div className="flex bg-gray-50 p-1.5 rounded-2xl">
@@ -381,7 +393,7 @@ export function LifePlanning({ user, profile }: any) {
                 onClick={() => setScenario(s)}
                 className={cn(
                   "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all",
-                  scenario === s ? "bg-white text-primary-dark shadow-sm" : "text-gray-400 hover:text-gray-600"
+                  scenario === s ? "bg-white text-slate-900 shadow-sm" : "text-gray-400 hover:text-gray-600"
                 )}
               >
                 {s}
@@ -390,7 +402,7 @@ export function LifePlanning({ user, profile }: any) {
           </div>
         </div>
 
-        <div className="h-[400px] w-full">
+        <div className="h-[400px] w-full min-w-0 overflow-hidden">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
               <defs>
@@ -436,8 +448,8 @@ export function LifePlanning({ user, profile }: any) {
         <div className="bg-white p-8 rounded-5xl premium-shadow border border-gray-100">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
-              <Calendar className="text-primary-lime" size={24} />
-              <h2 className="text-2xl font-black text-primary-dark tracking-tight">Linha do Tempo</h2>
+              <Calendar className="text-emerald-600" size={24} />
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Linha do Tempo</h2>
             </div>
           </div>
           
@@ -449,10 +461,10 @@ export function LifePlanning({ user, profile }: any) {
               return (
                 <div key={idx} className="relative pl-12">
                   <div className="absolute left-0 top-1.5 w-10 h-10 bg-white border-4 border-gray-100 rounded-full flex items-center justify-center z-10">
-                    <div className="w-2 h-2 bg-primary-lime rounded-full" />
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full" />
                   </div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-lg font-black text-primary-dark">{point.year}</span>
+                    <span className="text-lg font-black text-slate-900">{point.year}</span>
                     <span className="text-sm font-bold text-gray-400">{formatCurrency(point.wealth)}</span>
                   </div>
                   
@@ -484,12 +496,12 @@ export function LifePlanning({ user, profile }: any) {
           <div className="bg-white p-8 rounded-5xl premium-shadow border border-gray-100">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
-                <Brain className="text-primary-lime" size={24} />
-                <h2 className="text-2xl font-black text-primary-dark tracking-tight">Simular Decisões</h2>
+                <Brain className="text-emerald-600" size={24} />
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">Simular Decisões</h2>
               </div>
               <button 
                 onClick={() => setShowSimForm(true)}
-                className="w-10 h-10 bg-primary-dark text-white rounded-xl flex items-center justify-center hover:scale-110 transition-transform"
+                className="w-10 h-10 bg-white text-slate-900 rounded-xl flex items-center justify-center hover:scale-110 transition-transform"
               >
                 <Plus size={20} />
               </button>
@@ -502,7 +514,7 @@ export function LifePlanning({ user, profile }: any) {
                   <p className="text-sm font-bold text-gray-400">Nenhuma decisão simulada ainda</p>
                   <button 
                     onClick={() => setShowSimForm(true)}
-                    className="mt-4 text-xs font-black text-primary-dark uppercase tracking-widest hover:underline"
+                    className="mt-4 text-xs font-black text-slate-900 uppercase tracking-widest hover:underline"
                   >
                     Simular agora
                   </button>
@@ -520,7 +532,7 @@ export function LifePlanning({ user, profile }: any) {
                         {sim.type === "compra" ? <TrendingDown size={20} /> : <TrendingUp size={20} />}
                       </div>
                       <div>
-                        <h4 className="text-sm font-black text-primary-dark">{sim.name}</h4>
+                        <h4 className="text-sm font-black text-slate-900">{sim.name}</h4>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                           {new Date(sim.date).getFullYear()} • {formatCurrency(sim.value)}
                         </p>
@@ -539,12 +551,12 @@ export function LifePlanning({ user, profile }: any) {
           </div>
 
           {/* AI Insights */}
-          <div className="bg-primary-dark p-8 rounded-5xl text-white relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary-lime/20 rounded-full blur-2xl -mr-16 -mt-16" />
+          <div className="bg-white p-8 rounded-5xl text-slate-900 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-full blur-2xl -mr-16 -mt-16" />
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <Sparkles className="text-primary-lime" size={24} />
+                  <Sparkles className="text-emerald-600" size={24} />
                   <h2 className="text-2xl font-black tracking-tight">Análise Estratégica</h2>
                 </div>
                 <button 
@@ -559,27 +571,27 @@ export function LifePlanning({ user, profile }: any) {
 
               {!aiAnalysis ? (
                 <div className="text-center py-10">
-                  <Brain className="w-12 h-12 text-white/20 mx-auto mb-4" />
-                  <p className="text-sm text-white/60 font-medium mb-6">A IA pode analisar seu plano e sugerir ajustes estratégicos para o futuro.</p>
+                  <Brain className="w-12 h-12 text-slate-900/20 mx-auto mb-4" />
+                  <p className="text-sm text-slate-900/60 font-medium mb-6">A IA pode analisar seu plano e sugerir ajustes estratégicos para o futuro.</p>
                   <button 
                     onClick={handleAnalyze}
                     disabled={isAnalyzing}
-                    className="bg-primary-lime text-primary-dark px-8 py-3 rounded-2xl font-bold text-sm shadow-xl shadow-primary-lime/20 hover:scale-105 transition-transform"
+                    className="bg-emerald-600 text-white px-8 py-3 rounded-2xl font-bold text-sm shadow-xl shadow-emerald-600/20 hover:scale-105 transition-transform"
                   >
                     {isAnalyzing ? "Analisando..." : "Gerar Insights"}
                   </button>
                 </div>
               ) : (
                 <div className="space-y-6">
-                  <div className="bg-white/5 p-5 rounded-3xl border border-white/5">
-                    <p className="text-sm leading-relaxed text-white/80">{aiAnalysis.diagnosis}</p>
+                  <div className="bg-white/5 p-5 rounded-3xl border border-gray-50">
+                    <p className="text-sm leading-relaxed text-slate-900/80">{aiAnalysis.diagnosis}</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-3">
-                      <h4 className="text-[10px] font-black text-primary-lime uppercase tracking-widest">Riscos</h4>
+                      <h4 className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Riscos</h4>
                       <ul className="space-y-2">
                         {aiAnalysis.risks.map((risk: string, i: number) => (
-                          <li key={i} className="text-xs flex items-start gap-2 text-white/60">
+                          <li key={i} className="text-xs flex items-start gap-2 text-slate-900/60">
                             <AlertCircle size={12} className="mt-0.5 shrink-0" />
                             {risk}
                           </li>
@@ -587,10 +599,10 @@ export function LifePlanning({ user, profile }: any) {
                       </ul>
                     </div>
                     <div className="space-y-3">
-                      <h4 className="text-[10px] font-black text-primary-lime uppercase tracking-widest">Oportunidades</h4>
+                      <h4 className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Oportunidades</h4>
                       <ul className="space-y-2">
                         {aiAnalysis.opportunities.map((opp: string, i: number) => (
-                          <li key={i} className="text-xs flex items-start gap-2 text-white/60">
+                          <li key={i} className="text-xs flex items-start gap-2 text-slate-900/60">
                             <Zap size={12} className="mt-0.5 shrink-0" />
                             {opp}
                           </li>
@@ -598,12 +610,12 @@ export function LifePlanning({ user, profile }: any) {
                       </ul>
                     </div>
                   </div>
-                  <div className="pt-4 border-t border-white/10">
-                    <h4 className="text-[10px] font-black text-primary-lime uppercase tracking-widest mb-3">Plano de Ação</h4>
+                  <div className="pt-4 border-t border-gray-50">
+                    <h4 className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-3">Plano de Ação</h4>
                     <div className="space-y-2">
                       {aiAnalysis.actionPlan.map((action: string, i: number) => (
                         <div key={i} className="flex items-center gap-3 text-xs font-bold bg-white/5 p-3 rounded-xl">
-                          <div className="w-5 h-5 rounded-full bg-primary-lime text-primary-dark flex items-center justify-center text-[10px]">
+                          <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">
                             {i + 1}
                           </div>
                           {action}
@@ -635,7 +647,7 @@ export function LifePlanning({ user, profile }: any) {
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               className="relative w-full max-w-md bg-white rounded-5xl p-8 premium-shadow"
             >
-              <h3 className="text-2xl font-black text-primary-dark mb-6 tracking-tight">Simular Decisão</h3>
+              <h3 className="text-2xl font-black text-slate-900 mb-6 tracking-tight">Simular Decisão</h3>
               <form onSubmit={handleAddSim} className="space-y-6">
                 <div className="space-y-2">
                   <label className="text-xs font-black text-gray-400 uppercase tracking-widest">O que você quer simular?</label>
@@ -692,7 +704,7 @@ export function LifePlanning({ user, profile }: any) {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 p-4 bg-primary-dark text-white rounded-2xl font-bold shadow-xl shadow-primary-dark/20"
+                    className="flex-1 p-4 bg-white text-slate-900 rounded-2xl font-bold shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
                   >
                     Simular
                   </button>

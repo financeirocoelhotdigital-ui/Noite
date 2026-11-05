@@ -23,7 +23,7 @@ export function DesktopLayout({
   onLogout 
 }: DesktopLayoutProps) {
   return (
-    <div className="hidden lg:flex h-screen bg-bg-light overflow-hidden">
+    <div className="hidden lg:flex h-screen bg-[#F4F7F6] overflow-hidden">
       {/* Fixed Sidebar (Left) */}
       <div className="w-80 flex-shrink-0 border-r border-gray-100 bg-white">
         <Sidebar 
@@ -37,7 +37,7 @@ export function DesktopLayout({
       </div>
 
       {/* Main Content Area (Center) */}
-      <main className="flex-1 overflow-y-auto custom-scrollbar bg-bg-light">
+      <main className="flex-1 overflow-y-auto custom-scrollbar bg-[#F4F7F6]">
         <div className="max-w-5xl mx-auto p-8">
           {children}
         </div>

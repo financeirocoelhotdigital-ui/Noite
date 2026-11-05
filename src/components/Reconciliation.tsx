@@ -82,7 +82,7 @@ export function Reconciliation() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-4xl font-black text-primary-dark tracking-tight">Conciliação Bancária</h1>
+          <h1 className="text-4xl font-black text-slate-900 tracking-tight">Conciliação Bancária</h1>
           <p className="text-gray-500 font-medium">Garanta que seu saldo no app seja idêntico ao saldo real.</p>
         </div>
       </div>
@@ -105,8 +105,8 @@ export function Reconciliation() {
                 className={cn(
                   "w-full p-6 rounded-4xl text-left transition-all border-2",
                   selectedAccountId === account.id 
-                    ? "bg-primary-dark text-white border-primary-dark shadow-2xl shadow-primary-dark/20 scale-[1.02]" 
-                    : "bg-white text-primary-dark border-gray-100 hover:border-gray-200 premium-shadow"
+                    ? "bg-white text-slate-900 border-primary-dark shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-primary-dark/20 scale-[1.02]" 
+                    : "bg-white text-slate-900 border-gray-100 hover:border-gray-200 premium-shadow"
                 )}
               >
                 <div className="flex justify-between items-start mb-4">
@@ -115,19 +115,19 @@ export function Reconciliation() {
                     selectedAccountId === account.id ? "bg-white/10" : "bg-gray-50"
                   )}>
                     <ShieldCheck className={cn(
-                      selectedAccountId === account.id ? "text-primary-lime" : "text-gray-400"
+                      selectedAccountId === account.id ? "text-emerald-600" : "text-gray-400"
                     )} size={24} />
                   </div>
                   {daysSinceRec !== null && daysSinceRec > 7 && (
                     <div className="bg-primary-orange/20 text-primary-orange px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
-                      Pendente
+                      Necessita Conciliação
                     </div>
                   )}
                 </div>
                 <h3 className="text-lg font-black tracking-tight mb-1">{account.name}</h3>
                 <p className={cn(
                   "text-2xl font-black mb-4",
-                  selectedAccountId === account.id ? "text-primary-lime" : "text-primary-dark"
+                  selectedAccountId === account.id ? "text-emerald-600" : "text-slate-900"
                 )}>
                   {formatCurrency(account.balance)}
                 </p>
@@ -153,7 +153,7 @@ export function Reconciliation() {
                 <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm">
                   <Search className="text-gray-300" size={32} />
                 </div>
-                <h3 className="text-xl font-black text-primary-dark mb-2">Selecione uma conta</h3>
+                <h3 className="text-xl font-black text-slate-900 mb-2">Selecione uma conta</h3>
                 <p className="text-gray-400 max-w-xs mx-auto">Escolha uma conta ao lado para iniciar o processo de conciliação inteligente.</p>
               </motion.div>
             ) : reconciliationResult ? (
@@ -164,7 +164,7 @@ export function Reconciliation() {
                 className="bg-white p-8 rounded-5xl premium-shadow border border-gray-100"
               >
                 <div className="flex items-center justify-between mb-8">
-                  <h2 className="text-2xl font-black text-primary-dark tracking-tight">Resultado da Análise</h2>
+                  <h2 className="text-2xl font-black text-slate-900 tracking-tight">Resultado da Análise</h2>
                   <div className={cn(
                     "px-4 py-2 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center gap-2",
                     reconciliationResult.isBalanced ? "bg-primary-green/10 text-primary-green" : "bg-primary-red/10 text-primary-red"
@@ -177,11 +177,11 @@ export function Reconciliation() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                   <div className="p-6 bg-gray-50 rounded-3xl">
                     <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Saldo no App</p>
-                    <p className="text-2xl font-black text-primary-dark">{formatCurrency(reconciliationResult.storedBalance)}</p>
+                    <p className="text-2xl font-black text-slate-900">{formatCurrency(reconciliationResult.storedBalance)}</p>
                   </div>
                   <div className="p-6 bg-gray-50 rounded-3xl">
                     <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Saldo Calculado</p>
-                    <p className="text-2xl font-black text-primary-dark">{formatCurrency(reconciliationResult.calculatedBalance)}</p>
+                    <p className="text-2xl font-black text-slate-900">{formatCurrency(reconciliationResult.calculatedBalance)}</p>
                   </div>
                 </div>
 
@@ -209,9 +209,9 @@ export function Reconciliation() {
                 )}
 
                 <div className="space-y-4 mb-8">
-                  <div className="flex items-start gap-4 p-5 bg-primary-dark/5 rounded-3xl border border-primary-dark/5">
-                    <Info className="text-primary-dark mt-1 shrink-0" size={20} />
-                    <p className="text-sm font-medium text-primary-dark leading-relaxed">
+                  <div className="flex items-start gap-4 p-5 bg-white/5 rounded-3xl border border-primary-dark/5">
+                    <Info className="text-slate-900 mt-1 shrink-0" size={20} />
+                    <p className="text-sm font-medium text-slate-900 leading-relaxed">
                       {reconciliationResult.explanation}
                     </p>
                   </div>
@@ -250,7 +250,7 @@ export function Reconciliation() {
                     ) : (
                       <button
                         onClick={handleAdjust}
-                        className="flex-1 p-4 bg-primary-dark text-white rounded-2xl font-bold shadow-xl shadow-primary-dark/20 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2"
+                        className="flex-1 p-4 bg-white text-slate-900 rounded-2xl font-bold shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:scale-[1.02] transition-transform flex items-center justify-center gap-2"
                       >
                         <RefreshCw size={20} />
                         Gerar Ajuste e Conciliar
@@ -266,10 +266,10 @@ export function Reconciliation() {
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-white p-12 rounded-5xl premium-shadow border border-gray-100 text-center"
               >
-                <div className="w-24 h-24 bg-primary-lime/10 rounded-full flex items-center justify-center mx-auto mb-8">
-                  <RefreshCw className={cn("text-primary-lime", isReconciling && "animate-spin")} size={40} />
+                <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-8">
+                  <RefreshCw className={cn("text-emerald-600", isReconciling && "animate-spin")} size={40} />
                 </div>
-                <h2 className="text-3xl font-black text-primary-dark mb-4 tracking-tight">
+                <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">
                   Conciliar {selectedAccount?.name}
                 </h2>
                 <p className="text-gray-500 mb-12 max-w-md mx-auto leading-relaxed font-medium">
@@ -279,7 +279,7 @@ export function Reconciliation() {
                 <button
                   onClick={handleReconcile}
                   disabled={isReconciling}
-                  className="bg-primary-dark text-white px-12 py-5 rounded-3xl font-bold text-lg shadow-2xl shadow-primary-dark/20 hover:scale-105 transition-transform flex items-center gap-3 mx-auto disabled:opacity-50"
+                  className="bg-white text-slate-900 px-12 py-5 rounded-3xl font-bold text-lg shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-primary-dark/20 hover:scale-105 transition-transform flex items-center gap-3 mx-auto disabled:opacity-50"
                 >
                   {isReconciling ? "Analisando Transações..." : "Iniciar Conciliação Inteligente"}
                   {!isReconciling && <ChevronRight size={24} />}
@@ -293,8 +293,8 @@ export function Reconciliation() {
       {/* History */}
       <div className="bg-white p-8 rounded-5xl premium-shadow border border-gray-100">
         <div className="flex items-center gap-3 mb-8">
-          <History className="text-primary-lime" size={24} />
-          <h2 className="text-2xl font-black text-primary-dark tracking-tight">Histórico de Conciliações</h2>
+          <History className="text-emerald-600" size={24} />
+          <h2 className="text-2xl font-black text-slate-900 tracking-tight">Histórico de Conciliações</h2>
         </div>
 
         <div className="overflow-x-auto">
@@ -321,7 +321,7 @@ export function Reconciliation() {
                   return (
                     <tr key={history.id} className="group hover:bg-gray-50/50 transition-colors">
                       <td className="py-4">
-                        <p className="text-sm font-black text-primary-dark">
+                        <p className="text-sm font-black text-slate-900">
                           {format(new Date(history.date), "dd/MM/yyyy")}
                         </p>
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
@@ -344,7 +344,7 @@ export function Reconciliation() {
                         <div className={cn(
                           "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider",
                           history.status === "success" ? "bg-primary-green/10 text-primary-green" :
-                          history.status === "adjusted" ? "bg-primary-dark/10 text-primary-dark" :
+                          history.status === "adjusted" ? "bg-white/10 text-slate-900" :
                           "bg-primary-red/10 text-primary-red"
                         )}>
                           {history.status === "success" ? "Sucesso" :

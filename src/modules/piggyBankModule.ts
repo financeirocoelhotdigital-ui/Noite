@@ -20,7 +20,7 @@ export const piggyBankModule = {
       });
       return docRef.id;
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, "piggyBanks");
+      console.error("FIREBASE ERROR CREATE PIGGY:", error); handleFirestoreError(error, OperationType.CREATE, "piggyBanks");
       return null;
     }
   },
@@ -55,10 +55,22 @@ export const piggyBankModule = {
       if (!uid) return false;
 
       await runTransaction(db, async (transaction) => {
+        // 1. ALL READS FIRST
         const piggyBankRef = doc(db, "piggyBanks", piggyBankId);
         const piggyBankSnap = await transaction.get(piggyBankRef);
         if (!piggyBankSnap.exists()) throw new Error("Cofrinho não encontrado");
 
+        let accountSnap: any = null;
+        let accountRef: any = null;
+        if (accountId) {
+          accountRef = doc(db, "accounts", accountId);
+          accountSnap = await transaction.get(accountRef);
+          if (!accountSnap.exists()) throw new Error("Conta não encontrada");
+          const account = accountSnap.data() as Account;
+          if (account.balance < value) throw new Error("Saldo insuficiente na conta");
+        }
+
+        // 2. ALL WRITES NEXT
         const piggyBank = piggyBankSnap.data() as PiggyBank;
         const newHistoryItem: PiggyBankHistory = {
           id: Math.random().toString(36).substr(2, 9),
@@ -80,20 +92,12 @@ export const piggyBankModule = {
         });
 
         if (accountId) {
-          const accountRef = doc(db, "accounts", accountId);
-          const accountSnap = await transaction.get(accountRef);
-          if (!accountSnap.exists()) throw new Error("Conta não encontrada");
-
-          const account = accountSnap.data() as Account;
-          if (account.balance < value) throw new Error("Saldo insuficiente na conta");
-
-          // Create a transaction record for the account
           const transactionRef = doc(collection(db, "transactions"));
           const mainTransaction: Omit<Transaction, 'id'> = {
             userId: uid,
             title: `Depósito: ${piggyBank.name}`,
             value,
-            type: "expense",
+            type: "transfer",
             category: "Cofrinho",
             date: new Date().toISOString(),
             accountId,
@@ -123,6 +127,7 @@ export const piggyBankModule = {
       if (!uid) return false;
 
       await runTransaction(db, async (transaction) => {
+        // 1. ALL READS FIRST
         const piggyBankRef = doc(db, "piggyBanks", piggyBankId);
         const piggyBankSnap = await transaction.get(piggyBankRef);
         if (!piggyBankSnap.exists()) throw new Error("Cofrinho não encontrado");
@@ -130,6 +135,15 @@ export const piggyBankModule = {
         const piggyBank = piggyBankSnap.data() as PiggyBank;
         if ((piggyBank.currentValue || 0) < value) throw new Error("Saldo insuficiente no cofrinho");
 
+        let accountSnap: any = null;
+        let accountRef: any = null;
+        if (accountId) {
+          accountRef = doc(db, "accounts", accountId);
+          accountSnap = await transaction.get(accountRef);
+          if (!accountSnap.exists()) throw new Error("Conta não encontrada");
+        }
+
+        // 2. ALL WRITES NEXT
         const newHistoryItem: PiggyBankHistory = {
           id: Math.random().toString(36).substr(2, 9),
           type: "out",
@@ -149,17 +163,12 @@ export const piggyBankModule = {
         });
 
         if (accountId) {
-          const accountRef = doc(db, "accounts", accountId);
-          const accountSnap = await transaction.get(accountRef);
-          if (!accountSnap.exists()) throw new Error("Conta não encontrada");
-
-          // Create a transaction record for the account (Income)
           const transactionRef = doc(collection(db, "transactions"));
           const mainTransaction: Omit<Transaction, 'id'> = {
             userId: uid,
             title: `Resgate: ${piggyBank.name}`,
             value,
-            type: "income",
+            type: "transfer",
             category: "Cofrinho",
             date: new Date().toISOString(),
             accountId,

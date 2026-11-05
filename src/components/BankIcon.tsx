@@ -67,7 +67,7 @@ export const BankIcon: React.FC<BankIconProps> = ({ bankName, className, size = 
 
   return (
     <div 
-      className={cn("flex items-center justify-center rounded-2xl text-white p-2", className)}
+      className={cn("flex items-center justify-center rounded-2xl text-slate-900 p-2", className)}
       style={{ backgroundColor: bank?.color || "#6b7280" }}
     >
       {renderFallback()}

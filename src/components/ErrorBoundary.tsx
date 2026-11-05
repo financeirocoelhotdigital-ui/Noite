@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <AlertTriangle size={32} />
           </div>
-          <h1 className="mb-2 text-xl font-bold text-gray-900">Ops! Algo deu errado</h1>
+          <h1 className="mb-2 text-xl font-bold text-slate-900">Ops! Algo deu errado</h1>
           <p className="mb-8 text-sm text-gray-500 max-w-xs">
             {errorMessage}
           </p>

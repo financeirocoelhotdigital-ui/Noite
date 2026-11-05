@@ -65,7 +65,7 @@ export function AIActionPlan() {
             <div className="p-2.5 bg-indigo-50 rounded-xl">
               <Sparkles className="w-6 h-6 text-indigo-600" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Copiloto de Ação</h1>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Copiloto de Ação</h1>
           </div>
           <p className="text-gray-500 text-lg max-w-2xl leading-relaxed">
             Seu plano de ação personalizado gerado por IA para transformar sua vida financeira.
@@ -92,7 +92,7 @@ export function AIActionPlan() {
             <Sparkles className="w-10 h-10 text-indigo-600" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-gray-900">Nenhum plano ativo</h3>
+            <h3 className="text-2xl font-bold text-slate-900">Nenhum plano ativo</h3>
             <p className="text-gray-500 max-w-md mx-auto text-lg">
               Clique no botão acima para que a IA analise seus dados e gere seu primeiro plano de ação estratégico.
             </p>
@@ -127,7 +127,7 @@ export function AIActionPlan() {
             )}
 
             <div className="space-y-4">
-              <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2 px-2">
+              <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 px-2">
                 Ações Recomendadas
                 <span className="bg-gray-100 text-gray-500 text-sm px-2.5 py-0.5 rounded-full font-medium">
                   {pendingActions.length}
@@ -169,7 +169,7 @@ export function AIActionPlan() {
                               )}
                             </div>
                             <div className="space-y-1">
-                              <h4 className="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
+                              <h4 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
                                 {action.title}
                               </h4>
                               <p className="text-gray-500 line-clamp-2 leading-relaxed">
@@ -215,7 +215,7 @@ export function AIActionPlan() {
           <div className="space-y-8">
             {/* Progress Card */}
             <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
-              <h3 className="text-xl font-bold text-gray-900">Seu Progresso</h3>
+              <h3 className="text-xl font-bold text-slate-900">Seu Progresso</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-sm font-medium">
                   <span className="text-gray-500">Ações Concluídas</span>
@@ -237,7 +237,7 @@ export function AIActionPlan() {
             {/* Completed Actions List */}
             {completedActions.length > 0 && (
               <div className="space-y-4">
-                <h3 className="text-lg font-bold text-gray-900 px-2">Concluídas Recentemente</h3>
+                <h3 className="text-lg font-bold text-slate-900 px-2">Concluídas Recentemente</h3>
                 <div className="space-y-3">
                   {completedActions.slice(0, 5).map(action => (
                     <div key={action.id} className="bg-white p-4 rounded-2xl border border-gray-50 flex items-center gap-3 opacity-75">
@@ -245,7 +245,7 @@ export function AIActionPlan() {
                         <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h5 className="text-sm font-bold text-gray-900 truncate">{action.title}</h5>
+                        <h5 className="text-sm font-bold text-slate-900 truncate">{action.title}</h5>
                         <p className="text-xs text-gray-400">
                           {action.completedAt && format(new Date(action.completedAt), "dd/MM 'às' HH:mm")}
                         </p>
@@ -267,7 +267,7 @@ export function AIActionPlan() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden"
+              className="bg-white w-full max-w-2xl rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden"
             >
               <div className="p-8 space-y-8">
                 <div className="flex items-start justify-between">
@@ -279,7 +279,7 @@ export function AIActionPlan() {
                       <div className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2", priorityConfig[selectedAction.priority].bg, priorityConfig[selectedAction.priority].color)}>
                         {priorityConfig[selectedAction.priority].label}
                       </div>
-                      <h2 className="text-2xl font-bold text-gray-900 leading-tight">{selectedAction.title}</h2>
+                      <h2 className="text-2xl font-bold text-slate-900 leading-tight">{selectedAction.title}</h2>
                     </div>
                   </div>
                   <button 
@@ -307,12 +307,12 @@ export function AIActionPlan() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-gray-50 p-4 rounded-2xl space-y-1">
                       <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Impacto Esperado</span>
-                      <p className="text-gray-900 font-bold">{selectedAction.impact}</p>
+                      <p className="text-slate-900 font-bold">{selectedAction.impact}</p>
                     </div>
                     {selectedAction.deadline && (
                       <div className="bg-gray-50 p-4 rounded-2xl space-y-1">
                         <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Prazo Sugerido</span>
-                        <p className="text-gray-900 font-bold">{selectedAction.deadline}</p>
+                        <p className="text-slate-900 font-bold">{selectedAction.deadline}</p>
                       </div>
                     )}
                   </div>

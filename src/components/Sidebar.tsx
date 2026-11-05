@@ -58,7 +58,7 @@ interface SidebarProps {
   mostrarMensagem?: (msg: string) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ 
+const Sidebar: React.FC<SidebarProps> = React.memo(({ 
   isOpen, 
   onClose, 
   user, 
@@ -73,16 +73,26 @@ const Sidebar: React.FC<SidebarProps> = ({
   const { debts } = useDebts();
   const { receivables } = useReceivables();
   const { reminders, userEvents } = useReminders();
-  const overdueCount = debts.filter(d => d.status !== "quitada" && getDaysRemaining(d.dueDate) < 0).length;
-  const criticalCount = debts.filter(d => d.status !== "quitada" && d.urgency === "critica").length;
 
-  const overdueReceivables = receivables.filter(r => r.status !== "recebido" && getDaysRemaining(r.dueDate) < 0).length;
-  const highRiskReceivables = receivables.filter(r => r.status !== "recebido" && (r.risk === "alto" || r.risk === "critico")).length;
-
-  const activeReminders = reminders.filter(r => r.status === "ativo").length;
-  const overdueReminders = reminders.filter(r => r.status === "ativo" && new Date(r.date) < new Date()).length;
-  const overdueEvents = userEvents.filter(e => e.status === "atrasado").length;
-  const totalAlerts = overdueReminders + overdueEvents;
+  const { overdueCount, criticalCount, overdueReceivables, highRiskReceivables, activeReminders, overdueReminders, overdueEvents, totalAlerts } = React.useMemo(() => {
+    const oC = debts.filter(d => d.status !== "quitada" && getDaysRemaining(d.dueDate) < 0).length;
+    const cC = debts.filter(d => d.status !== "quitada" && d.urgency === "critica").length;
+    const oR = receivables.filter(r => r.status !== "recebido" && getDaysRemaining(r.dueDate) < 0).length;
+    const hRR = receivables.filter(r => r.status !== "recebido" && (r.risk === "alto" || r.risk === "critico")).length;
+    const aR = reminders.filter(r => r.status === "ativo").length;
+    const oRem = reminders.filter(r => r.status === "ativo" && new Date(r.date) < new Date()).length;
+    const oE = userEvents.filter(e => e.status === "atrasado").length;
+    return {
+      overdueCount: oC,
+      criticalCount: cC,
+      overdueReceivables: oR,
+      highRiskReceivables: hRR,
+      activeReminders: aR,
+      overdueReminders: oRem,
+      overdueEvents: oE,
+      totalAlerts: oRem + oE
+    };
+  }, [debts, receivables, reminders, userEvents]);
 
   const handleLogoutClick = () => {
     if (mostrarMensagem) mostrarMensagem("Saindo...");
@@ -94,89 +104,105 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const menuGroups = [
-    {
-      title: "Geral",
-      items: [
-        { id: "dashboard", label: "Dashboard", icon: Home },
-        { id: "reports", label: "Relatórios", icon: PieChart },
-      ]
-    },
-    {
-      title: "Financeiro",
-      items: [
-        { id: "income", label: "Receitas", icon: TrendingUp },
-        { id: "expenses", label: "Despesas", icon: TrendingDown },
-        { id: "transfers", label: "Transferências", icon: Repeat },
-        { id: "statement", label: "Extrato", icon: List },
-        { id: "cash_flow", label: "Fluxo de Caixa", icon: Layers },
-        { id: "accounts", label: "Contas", icon: Wallet },
-        { id: "cards", label: "Cartões", icon: CreditCard },
-        { id: "invoices", label: "Faturas", icon: FileText },
-        { id: "reconciliation", label: "Conciliação", icon: ShieldCheck },
-        { 
-          id: "debts", 
-          label: "Dívidas", 
-          icon: AlertCircle,
-          badge: overdueCount > 0 ? overdueCount : (criticalCount > 0 ? "!" : null),
-          badgeColor: overdueCount > 0 ? "bg-primary-red" : "bg-primary-dark"
-        },
-        { 
-          id: "receivables", 
-          label: "A Receber", 
-          icon: TrendingUp, // TrendingUp already used for income, maybe Star? Let's keep TrendingUp or use Users (if people owe you)
-          badge: overdueReceivables > 0 ? overdueReceivables : (highRiskReceivables > 0 ? "!" : null),
-          badgeColor: overdueReceivables > 0 ? "bg-primary-red" : "bg-primary-dark"
-        },
-        { id: "budgeting", label: "Orçamento", icon: PieChart },
-        { id: "subscriptions", label: "Assinaturas", icon: Repeat },
-        { id: "irsim", label: "Imposto de Renda", icon: Calculator },
-      ]
-    },
-    {
-      title: "Patrimônio",
-      items: [
-        { id: "wealth", label: "Patrimônio", icon: Briefcase },
-        { id: "investments", label: "Investimentos", icon: Landmark },
-        { id: "piggy_banks", label: "Cofrinho", icon: PiggyIcon },
-        { id: "goals", label: "Metas", icon: Target },
-        { id: "emergency_reserve", label: "R. Emergência", icon: ShieldCheck },
-        { id: "life_planning", label: "Plano de Vida", icon: Heart },
-        { id: "family", label: "Família", icon: Users },
-      ]
-    },
-    {
-      title: "Produtividade",
-      items: [
-        { 
-          id: "reminders", 
-          label: "Tarefas", 
-          icon: Bell,
-          badge: totalAlerts > 0 ? totalAlerts : null,
-          badgeColor: "bg-primary-red"
-        },
-        { id: "calendar", label: "Calendário", icon: Calendar },
-        { id: "documents", label: "Documentos", icon: FileText },
-      ]
-    },
-    {
-      title: "Inteligência",
-      items: [
-        { id: "aichat", label: "IA / Chat", icon: MessageSquare },
-        { id: "insights", label: "Insights", icon: Sparkles },
-        { id: "diagnosis", label: "Diagnóstico", icon: Award },
-        { id: "ai_action_plan", label: "Plano de Ação", icon: Brain },
-      ]
-    },
-    {
-      title: "Sistema",
-      items: [
-        { id: "categories", label: "Categorias", icon: Tags },
-        { id: "history", label: "Histórico Global", icon: History },
-        { id: "settings", label: "Configurações", icon: Settings },
-      ]
-    }
-  ];
+  const isAdminUser = user?.email?.toLowerCase().trim() === "dicasdereceitas1993@gmail.com";
+
+  const menuGroups = React.useMemo(() => {
+    const adminSection = isAdminUser ? [
+      {
+        title: "Administração",
+        items: [
+          { id: "admin", label: "Painel Admin", icon: ShieldCheck }
+        ]
+      }
+    ] : [];
+
+    const standardGroups = [
+      {
+        title: "Geral",
+        items: [
+          { id: "dashboard", label: "Dashboard", icon: Home },
+          { id: "reports", label: "Relatórios", icon: PieChart },
+        ]
+      },
+      {
+        title: "Financeiro",
+        items: [
+          { id: "income", label: "Receitas", icon: TrendingUp },
+          { id: "expenses", label: "Despesas", icon: TrendingDown },
+          { id: "transfers", label: "Transferências", icon: Repeat },
+          { id: "statement", label: "Extrato", icon: List },
+          { id: "cash_flow", label: "Fluxo de Caixa", icon: Layers },
+          { id: "accounts", label: "Contas", icon: Wallet },
+          { id: "cards", label: "Cartões", icon: CreditCard },
+          { id: "invoices", label: "Faturas", icon: FileText },
+          { id: "reconciliation", label: "Conciliação", icon: ShieldCheck },
+          { 
+            id: "debts", 
+            label: "Dívidas", 
+            icon: AlertCircle,
+            badge: overdueCount > 0 ? overdueCount : (criticalCount > 0 ? "!" : null),
+            badgeColor: overdueCount > 0 ? "bg-primary-red" : "bg-white"
+          },
+          { 
+            id: "receivables", 
+            label: "A Receber", 
+            icon: TrendingUp,
+            badge: overdueReceivables > 0 ? overdueReceivables : (highRiskReceivables > 0 ? "!" : null),
+            badgeColor: overdueReceivables > 0 ? "bg-primary-red" : "bg-white"
+          },
+          { id: "budgeting", label: "Orçamento", icon: PieChart },
+          { id: "subscriptions", label: "Assinaturas", icon: Repeat },
+          { id: "irsim", label: "Imposto de Renda", icon: Calculator },
+        ]
+      },
+      {
+        title: "Patrimônio",
+        items: [
+          { id: "wealth", label: "Patrimônio", icon: Briefcase },
+          { id: "investments", label: "Investimentos", icon: Landmark },
+          { id: "piggy_banks", label: "Cofrinho", icon: PiggyIcon },
+          { id: "goals", label: "Metas", icon: Target },
+          { id: "emergency_reserve", label: "R. Emergência", icon: ShieldCheck },
+          { id: "life_planning", label: "Plano de Vida", icon: Heart },
+          { id: "family", label: "Família", icon: Users },
+        ]
+      },
+      {
+        title: "Produtividade",
+        items: [
+          { 
+            id: "reminders", 
+            label: "Tarefas", 
+            icon: Bell,
+            badge: totalAlerts > 0 ? totalAlerts : null,
+            badgeColor: "bg-primary-red"
+          },
+          { id: "calendar", label: "Calendário", icon: Calendar },
+          { id: "documents", label: "Documentos", icon: FileText },
+        ]
+      },
+      {
+        title: "Inteligência",
+        items: [
+          { id: "aichat", label: "IA / Chat", icon: MessageSquare },
+          { id: "insights", label: "Insights", icon: Sparkles },
+          { id: "diagnosis", label: "Diagnóstico", icon: Award },
+          { id: "ai_action_plan", label: "Plano de Ação", icon: Brain },
+        ]
+      },
+      {
+        title: "Sistema",
+        items: [
+          { id: "categories", label: "Categorias", icon: Tags },
+          { id: "history", label: "Histórico Global", icon: History },
+          { id: "settings", label: "Configurações", icon: Settings },
+          { id: "landing", label: "Apresentação do App", icon: Sparkles },
+        ]
+      }
+    ];
+
+    return [...adminSection, ...standardGroups];
+  }, [overdueCount, criticalCount, overdueReceivables, highRiskReceivables, totalAlerts, user, isAdminUser]);
 
   return (
     <>
@@ -197,218 +223,232 @@ const Sidebar: React.FC<SidebarProps> = ({
       <motion.aside
         initial={false}
         animate={{ 
-          width: isMini ? 80 : 260,
+          width: isMini ? 84 : 270,
           x: (isOpen || isDesktop) ? 0 : "-100%" 
         }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className={cn(
-          "fixed top-0 left-0 h-screen bg-primary-dark z-[999] shadow-2xl flex flex-col overflow-hidden transition-all duration-300",
+          "fixed top-0 left-0 h-screen bg-[#064E3B] z-[999] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex flex-col overflow-hidden transition-all duration-300 border-r border-emerald-900/80 text-white",
           "md:relative md:translate-x-0 md:z-0 md:shadow-none"
         )}
       >
-        {/* Top Bar with Logo and Toggle */}
+        {/* Top Bar with Brand Logo and Mini Toggle */}
         <div className={cn(
-          "flex items-center justify-between px-6 py-8",
-          isMini ? "flex-col gap-6 px-0" : ""
+          "flex items-center justify-between px-5 pt-6 pb-5",
+          isMini ? "flex-col gap-5 px-0 pt-6" : ""
         )}>
-          {!isMini && (
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-lime rounded-xl flex items-center justify-center shadow-lg shadow-primary-lime/20">
-                <Zap className="text-primary-dark" size={20} fill="currentColor" />
+          {!isMini ? (
+            <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
+              <div className="bg-white rounded-2xl p-2 flex items-center justify-center shadow-md border border-white/30 shrink-0">
+                <img src="/logo.png" alt="Bolso+" className="w-12 h-12 object-contain" />
               </div>
-              <span className="text-xl font-black text-white tracking-tighter uppercase italic">FinAssist</span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xl font-black tracking-tight text-white leading-none">
+                  Bolso<span className="text-emerald-300">+</span>
+                </span>
+                <span className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-200 mt-1 truncate">
+                  Seu Dinheiro Mais Perto
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="w-12 h-12 rounded-2xl bg-white p-2 flex items-center justify-center shadow-md border border-white/20">
+              <img src="/logo.png" alt="Bolso+" className="w-full h-full object-contain" />
             </div>
           )}
-          {isMini && (
-            <div className="w-10 h-10 bg-primary-lime rounded-xl flex items-center justify-center shadow-lg shadow-primary-lime/20">
-              <Zap className="text-primary-dark" size={20} fill="currentColor" />
-            </div>
-          )}
+
           <button 
             onClick={onToggleMini}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 text-white/50 hover:bg-white/10 hover:text-white transition-all active:scale-95"
+            className="w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 hover:text-white border border-emerald-700/70 transition-all active:scale-95 cursor-pointer shadow-xs"
+            title={isMini ? "Expandir Menu" : "Recolher Menu"}
           >
-            <Menu size={20} />
+            <Menu size={18} strokeWidth={2.5} />
           </button>
         </div>
 
-        {/* Header (Profile) - Hidden on Desktop per request */}
-        {!isMini && !isDesktop && (
-          <div className="px-6 mb-8">
-            <div className="bg-white/5 rounded-3xl p-4 border border-white/5 backdrop-blur-md">
+        {/* Profile Card */}
+        {!isMini && (
+          <div className="px-4 mb-3">
+            <div className="bg-emerald-950/60 rounded-2xl p-3 border border-emerald-800/80 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary-lime/20 flex-shrink-0 flex items-center justify-center overflow-hidden border border-white/10">
+                <div className="w-9 h-9 rounded-xl bg-emerald-900/90 flex-shrink-0 flex items-center justify-center overflow-hidden border border-emerald-700/80 shadow-xs text-white">
                   {user?.photoURL ? (
                     <img src={user.photoURL} alt={user.displayName || ""} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
-                    <span className="text-primary-lime font-black text-sm">{user?.displayName?.charAt(0) || "U"}</span>
+                    <span className="text-emerald-200 font-black text-xs">{user?.displayName?.charAt(0) || "U"}</span>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-xs font-black text-white truncate tracking-tight uppercase">
+                  <h2 className="text-xs font-black text-white truncate tracking-tight">
                     {user?.displayName || "Usuário"}
                   </h2>
-                  <p className="text-[9px] text-primary-lime/60 truncate font-black uppercase tracking-widest">Premium</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-[9px] text-emerald-300 font-extrabold uppercase tracking-wider">
+                      {isAdminUser ? "Administrador" : "Acesso Ativo"}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-         {/* Quick Access - Hidden on Desktop per request */}
+        {/* Quick Access Grid (Mobile Overlay) */}
         <AnimatePresence>
           {!isMini && !isDesktop && (
             <motion.div 
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="px-4 py-4 grid grid-cols-4 gap-2 flex-shrink-0 overflow-hidden"
+              className="px-4 pb-3 grid grid-cols-4 gap-2 flex-shrink-0 overflow-hidden"
             >
               <button 
                 onClick={() => { setActiveTab("income?add=income"); onClose(); }}
-                className="flex flex-col items-center gap-2 group"
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
               >
-                <div className="w-full aspect-square rounded-2xl bg-white/5 flex items-center justify-center text-primary-lime transition-all hover:bg-primary-lime hover:text-primary-dark active:scale-90 border border-white/5">
-                  <PlusCircle size={18} />
+                <div className="w-11 h-11 rounded-2xl bg-emerald-900/80 text-emerald-200 flex items-center justify-center transition-all group-hover:bg-white group-hover:text-emerald-900 group-active:scale-90 border border-emerald-700/60 shadow-xs">
+                  <PlusCircle size={18} strokeWidth={2.5} />
                 </div>
-                <span className="text-[8px] font-black text-white/40 uppercase tracking-widest group-hover:text-white transition-colors truncate w-full text-center">Receita</span>
+                <span className="text-[8px] font-black text-emerald-200 uppercase tracking-wider group-hover:text-white transition-colors truncate w-full text-center">Receita</span>
               </button>
               <button 
                 onClick={() => { setActiveTab("expenses?add=expense"); onClose(); }}
-                className="flex flex-col items-center gap-2 group"
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
               >
-                <div className="w-full aspect-square rounded-2xl bg-white/5 flex items-center justify-center text-rose-400 transition-all hover:bg-rose-500 hover:text-white active:scale-90 border border-white/5">
-                  <PlusCircle size={18} />
+                <div className="w-11 h-11 rounded-2xl bg-rose-950/70 text-rose-300 flex items-center justify-center transition-all group-hover:bg-[#EF4444] group-hover:text-white group-active:scale-90 border border-rose-800/60 shadow-xs">
+                  <PlusCircle size={18} strokeWidth={2.5} />
                 </div>
-                <span className="text-[8px] font-black text-white/40 uppercase tracking-widest group-hover:text-white transition-colors truncate w-full text-center">Despesa</span>
+                <span className="text-[8px] font-black text-emerald-200 uppercase tracking-wider group-hover:text-white transition-colors truncate w-full text-center">Despesa</span>
               </button>
               <button 
                 onClick={() => { setActiveTab("transfers?add=transfer"); onClose(); }}
-                className="flex flex-col items-center gap-2 group"
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
               >
-                <div className="w-full aspect-square rounded-2xl bg-white/5 flex items-center justify-center text-blue-400 transition-all hover:bg-blue-500 hover:text-white active:scale-90 border border-white/5">
-                  <Repeat size={18} />
+                <div className="w-11 h-11 rounded-2xl bg-blue-950/70 text-blue-300 flex items-center justify-center transition-all group-hover:bg-[#3B82F6] group-hover:text-white group-active:scale-90 border border-blue-800/60 shadow-xs">
+                  <Repeat size={18} strokeWidth={2.5} />
                 </div>
-                <span className="text-[8px] font-black text-white/40 uppercase tracking-widest group-hover:text-white transition-colors truncate w-full text-center">Transf.</span>
+                <span className="text-[8px] font-black text-emerald-200 uppercase tracking-wider group-hover:text-white transition-colors truncate w-full text-center">Transf.</span>
               </button>
               <button 
                 onClick={() => { setActiveTab("statement"); onClose(); }}
-                className="flex flex-col items-center gap-2 group"
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
               >
-                <div className="w-full aspect-square rounded-2xl bg-white/5 flex items-center justify-center text-white/60 transition-all hover:bg-white/10 hover:text-white active:scale-90 border border-white/5">
-                  <List size={18} />
+                <div className="w-11 h-11 rounded-2xl bg-purple-950/70 text-purple-300 flex items-center justify-center transition-all group-hover:bg-[#8B5CF6] group-hover:text-white group-active:scale-90 border border-purple-800/60 shadow-xs">
+                  <List size={18} strokeWidth={2.5} />
                 </div>
-                <span className="text-[8px] font-black text-white/40 uppercase tracking-widest group-hover:text-white transition-colors truncate w-full text-center">Extrato</span>
+                <span className="text-[8px] font-black text-emerald-200 uppercase tracking-wider group-hover:text-white transition-colors truncate w-full text-center">Extrato</span>
               </button>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Menu Items */}
+        {/* Menu Items Container */}
         <div className={cn(
           "flex-1 overflow-y-auto custom-scrollbar",
-          isMini ? "px-3 py-4" : "px-4 py-6"
+          isMini ? "px-2 py-3" : "px-3.5 py-2"
         )}>
           {menuGroups.map((group, idx) => (
-            <div key={idx} className="mb-8 last:mb-4">
-              <AnimatePresence mode="wait">
-                {!isMini && (
-                  <motion.h3 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="px-4 mb-3 text-[9px] uppercase tracking-[0.4em] font-black text-white/20"
-                  >
+            <div key={idx} className="mb-6 last:mb-2">
+              {!isMini && (
+                <div className="px-3 mb-2 flex items-center gap-2">
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300/60">
                     {group.title}
-                  </motion.h3>
-                )}
-              </AnimatePresence>
+                  </span>
+                  <div className="h-px flex-1 bg-emerald-800/60" />
+                </div>
+              )}
               <div className="space-y-1">
-                {group.items.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => { 
-                      if (mostrarMensagem) mostrarMensagem(`clicou ${item.label}`);
-                      setActiveTab(item.id); 
-                      onClose(); 
-                    }}
-                    className={cn(
-                      "w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 group relative overflow-hidden",
-                      isMini ? "justify-center px-0" : "",
-                      activeTab === item.id 
-                        ? "bg-primary-lime text-primary-dark shadow-lg shadow-primary-lime/10" 
-                        : "text-white/50 hover:bg-white/5 hover:text-white"
-                    )}
-                    title={isMini ? item.label : ""}
-                  >
-                    <item.icon size={18} className={cn(
-                      "transition-colors relative z-10 flex-shrink-0",
-                      activeTab === item.id ? "text-primary-dark" : "text-white/30 group-hover:text-white"
-                    )} />
-                    <AnimatePresence mode="wait">
+                {group.items.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => { 
+                        if (mostrarMensagem) mostrarMensagem(`clicou ${item.label}`);
+                        setActiveTab(item.id); 
+                        onClose(); 
+                      }}
+                      className={cn(
+                        "w-full flex items-center transition-all duration-200 group relative overflow-hidden cursor-pointer",
+                        isMini 
+                          ? "justify-center w-11 h-11 rounded-xl mx-auto" 
+                          : "gap-3 px-3.5 py-2.5 rounded-xl",
+                        isActive 
+                          ? "bg-white text-emerald-950 shadow-lg shadow-black/15 font-extrabold" 
+                          : "text-emerald-100/75 hover:bg-white/10 hover:text-white border border-transparent font-medium"
+                      )}
+                      title={isMini ? item.label : ""}
+                    >
+                      <item.icon 
+                        size={18} 
+                        strokeWidth={isActive ? 2.5 : 2}
+                        className={cn(
+                          "transition-colors relative z-10 flex-shrink-0",
+                          isActive ? "text-emerald-700" : "text-emerald-300/80 group-hover:text-white"
+                        )} 
+                      />
+
                       {!isMini && (
-                        <motion.div 
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          className="flex-1 flex items-center gap-2 overflow-hidden"
-                        >
+                        <div className="flex-1 flex items-center justify-between overflow-hidden">
                           <span className={cn(
-                            "text-[11px] font-black flex-1 text-left relative z-10 tracking-tight truncate uppercase",
-                            activeTab === item.id ? "text-primary-dark" : "text-inherit"
+                            "text-xs tracking-tight truncate",
+                            isActive ? "text-emerald-950 font-black" : "text-emerald-100/80 group-hover:text-white font-semibold"
                           )}>
                             {item.label}
                           </span>
-                          {(item as any).badge && (
-                            <span className={cn(
-                              "relative z-10 px-2 py-0.5 rounded-full text-[9px] font-black text-white",
-                              activeTab === item.id ? "bg-primary-dark" : "bg-primary-red"
-                            )}>
-                              {(item as any).badge}
-                            </span>
-                          )}
-                        </motion.div>
+
+                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                            {(item as any).badge && (
+                              <span className={cn(
+                                "px-2 py-0.5 rounded-full text-[9px] font-black shadow-xs",
+                                isActive 
+                                  ? "bg-emerald-100 text-emerald-900" 
+                                  : ((item as any).badgeColor === "bg-primary-red" 
+                                      ? "bg-[#EF4444] text-white" 
+                                      : "bg-emerald-900 text-emerald-200 border border-emerald-700/60")
+                              )}>
+                                {(item as any).badge}
+                              </span>
+                            )}
+                            {isActive && (
+                              <ChevronRight size={13} strokeWidth={3} className="text-emerald-700" />
+                            )}
+                          </div>
+                        </div>
                       )}
-                    </AnimatePresence>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Footer */}
+        {/* Footer Area with Logout Button */}
         <div className={cn(
-          "p-6 flex-shrink-0 relative z-50",
-          isMini ? "p-4" : "p-6",
-          !isDesktop && "pb-[calc(6rem+env(safe-area-inset-bottom,20px))]"
+          "p-3.5 border-t border-emerald-900/70 bg-[#053F30] flex-shrink-0 relative z-50",
+          !isDesktop && "pb-[calc(5.5rem+env(safe-area-inset-bottom,20px))]"
         )}>
           <button 
             onClick={handleLogoutClick}
             className={cn(
-              "w-full flex items-center justify-center gap-3 px-4 py-4 rounded-2xl text-white/50 font-black text-[10px] uppercase tracking-widest hover:bg-white/5 hover:text-white transition-all active:scale-95 border border-white/10",
-              isMini ? "px-0" : "px-4"
+              "w-full flex items-center justify-center gap-2.5 rounded-xl text-emerald-200 hover:text-white hover:bg-rose-950/50 hover:border-rose-700/60 transition-all active:scale-95 border border-emerald-800/80 cursor-pointer shadow-xs bg-emerald-950/40 font-bold text-xs uppercase tracking-wider",
+              isMini ? "w-11 h-11 p-0 mx-auto" : "px-4 py-3"
             )}
-            title={isMini ? "Sair da Conta" : ""}
+            title="Sair da Conta"
           >
-            <LogOut size={16} />
-            <AnimatePresence mode="wait">
-              {!isMini && (
-                <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: "auto" }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="overflow-hidden whitespace-nowrap"
-                >
-                  Sair da Conta
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <LogOut size={16} strokeWidth={2.5} className="text-emerald-300 group-hover:text-rose-400" />
+            {!isMini && (
+              <span className="whitespace-nowrap">
+                Sair da Conta
+              </span>
+            )}
           </button>
         </div>
       </motion.aside>
     </>
   );
-};
+});
 
 export default Sidebar;

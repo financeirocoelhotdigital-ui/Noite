@@ -74,7 +74,7 @@ const TaxManagement: React.FC = () => {
             </div>
             <span className="text-xs font-medium text-gray-400">Total Rendimentos</span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">
+          <div className="text-2xl font-bold text-slate-900">
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(summary.totalIncome)}
           </div>
         </motion.div>
@@ -91,7 +91,7 @@ const TaxManagement: React.FC = () => {
             </div>
             <span className="text-xs font-medium text-gray-400">Base Tributável</span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">
+          <div className="text-2xl font-bold text-slate-900">
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(summary.totalTaxable)}
           </div>
         </motion.div>
@@ -108,7 +108,7 @@ const TaxManagement: React.FC = () => {
             </div>
             <span className="text-xs font-medium text-gray-400">Total Isento</span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">
+          <div className="text-2xl font-bold text-slate-900">
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(summary.totalExempt)}
           </div>
         </motion.div>
@@ -125,7 +125,7 @@ const TaxManagement: React.FC = () => {
             </div>
             <span className="text-xs font-medium text-gray-400">Total Dedutível</span>
           </div>
-          <div className="text-2xl font-bold text-gray-900">
+          <div className="text-2xl font-bold text-slate-900">
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(summary.totalDeductible)}
           </div>
         </motion.div>
@@ -134,7 +134,7 @@ const TaxManagement: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">Alertas e Sugestões Fiscais</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-6">Alertas e Sugestões Fiscais</h3>
             <div className="space-y-4">
               {alerts.length > 0 ? (
                 alerts.map((alert, index) => (
@@ -183,7 +183,7 @@ const TaxManagement: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 rounded-2xl shadow-lg text-white">
+          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 rounded-2xl shadow-lg text-slate-900">
             <h3 className="text-lg font-semibold mb-4">Simulação de Imposto</h3>
             <div className="space-y-4">
               <div>
@@ -192,7 +192,7 @@ const TaxManagement: React.FC = () => {
                   {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(summary.estimatedTax)}
                 </p>
               </div>
-              <div className="pt-4 border-t border-white/10">
+              <div className="pt-4 border-t border-gray-50">
                 <div className="flex justify-between text-sm mb-2">
                   <span className="text-blue-100">Base de Cálculo</span>
                   <span className="font-medium">
@@ -264,7 +264,7 @@ const TaxManagement: React.FC = () => {
                     {format(new Date(t.date), 'dd MMM', { locale: ptBR })}
                   </td>
                   <td className="px-6 py-4">
-                    <div className="text-sm font-medium text-gray-900">{t.title || t.establishment || t.incomeSource || 'Sem título'}</div>
+                    <div className="text-sm font-medium text-slate-900">{t.title || t.establishment || t.incomeSource || 'Sem título'}</div>
                     <div className="text-xs text-gray-400">{t.category}</div>
                   </td>
                   <td className={`px-6 py-4 text-sm font-semibold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
@@ -305,7 +305,7 @@ const TaxManagement: React.FC = () => {
     <div className="max-w-7xl mx-auto p-6 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Imposto de Renda</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Imposto de Renda</h1>
           <p className="text-gray-500">Organização e simulação fiscal para o ano de {fiscalYear}</p>
         </div>
         <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100">
@@ -361,7 +361,7 @@ const TaxManagement: React.FC = () => {
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
               <div className="text-center mb-8">
                 <Calculator className="w-12 h-12 text-blue-200 mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">Simulador Detalhado</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">Simulador Detalhado</h2>
                 <p className="text-gray-500 max-w-md mx-auto">
                   Compare a declaração simplificada e completa com base nos seus dados atuais.
                 </p>
@@ -372,7 +372,7 @@ const TaxManagement: React.FC = () => {
                   <div className="absolute top-0 right-0 p-4">
                     <div className="px-3 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold uppercase rounded-full tracking-wider">Desconto 20%</div>
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">Modelo Simplificado</h3>
+                  <h3 className="text-lg font-bold text-slate-900 mb-4">Modelo Simplificado</h3>
                   <div className="space-y-3 mb-6">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Rendimento Tributável</span>
@@ -395,7 +395,7 @@ const TaxManagement: React.FC = () => {
                 </div>
 
                 <div className="border border-indigo-100 bg-indigo-50/30 p-6 rounded-2xl">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">Modelo Completo</h3>
+                  <h3 className="text-lg font-bold text-slate-900 mb-4">Modelo Completo</h3>
                   <div className="space-y-3 mb-6">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Rendimento Tributável</span>
@@ -422,7 +422,7 @@ const TaxManagement: React.FC = () => {
           {activeTab === 'reports' && (
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center py-20">
               <Download className="w-16 h-16 text-indigo-200 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Relatórios para Declaração</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">Relatórios para Declaração</h2>
               <p className="text-gray-500 max-w-md mx-auto">
                 Gere arquivos prontos para importar no programa da Receita Federal ou PDFs organizados para seu contador.
               </p>
@@ -449,10 +449,10 @@ const TaxManagement: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg bg-white rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden"
             >
               <div className="p-6 border-b border-gray-100">
-                <h3 className="text-xl font-bold text-gray-900">Classificação Fiscal</h3>
+                <h3 className="text-xl font-bold text-slate-900">Classificação Fiscal</h3>
                 <p className="text-sm text-gray-500">{selectedTransaction.title || selectedTransaction.establishment || selectedTransaction.incomeSource || 'Sem título'}</p>
               </div>
               <div className="p-6 space-y-6">

@@ -134,7 +134,7 @@ export function Reminders() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-primary-dark">Lembretes & Eventos</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Lembretes & Eventos</h1>
           <p className="text-gray-500">Organize seus compromissos e nunca esqueça uma conta.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -148,7 +148,7 @@ export function Reminders() {
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 rounded-xl bg-primary-dark px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary-dark/90 active:scale-95 shadow-lg shadow-primary-dark/10"
+            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 transition-all hover:bg-white/90 active:scale-95 shadow-lg shadow-primary-dark/10"
           >
             <Plus size={18} />
             Novo {activeTab === "reminders" ? "Lembrete" : "Evento"}
@@ -163,7 +163,7 @@ export function Reminders() {
             onClick={() => setActiveTab("reminders")}
             className={cn(
               "px-6 py-2 rounded-lg text-sm font-bold transition-all",
-              activeTab === "reminders" ? "bg-white text-primary-dark shadow-sm" : "text-gray-500 hover:text-gray-700"
+              activeTab === "reminders" ? "bg-white text-slate-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
             )}
           >
             Lembretes
@@ -172,7 +172,7 @@ export function Reminders() {
             onClick={() => setActiveTab("events")}
             className={cn(
               "px-6 py-2 rounded-lg text-sm font-bold transition-all",
-              activeTab === "events" ? "bg-white text-primary-dark shadow-sm" : "text-gray-500 hover:text-gray-700"
+              activeTab === "events" ? "bg-white text-slate-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
             )}
           >
             Eventos
@@ -243,7 +243,7 @@ export function Reminders() {
                 {aiSuggestions.map((suggestion, idx) => (
                   <div key={idx} className="bg-white p-4 rounded-2xl border border-primary-green/10 shadow-sm space-y-3">
                     <div>
-                      <h4 className="font-bold text-primary-dark">{suggestion.title}</h4>
+                      <h4 className="font-bold text-slate-900">{suggestion.title}</h4>
                       <p className="text-xs text-gray-500 line-clamp-2">{suggestion.reason}</p>
                     </div>
                     <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export function Reminders() {
         <div className="space-y-6">
           {/* Summary Card */}
           <div className="p-6 bg-white rounded-3xl premium-shadow space-y-6">
-            <h3 className="font-bold text-primary-dark">Resumo</h3>
+            <h3 className="font-bold text-slate-900">Resumo</h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -316,7 +316,7 @@ export function Reminders() {
                   </div>
                   <span className="text-sm font-medium text-gray-600">Lembretes Ativos</span>
                 </div>
-                <span className="font-bold text-primary-dark">{reminders.filter(r => r.status === "ativo").length}</span>
+                <span className="font-bold text-slate-900">{reminders.filter(r => r.status === "ativo").length}</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -325,7 +325,7 @@ export function Reminders() {
                   </div>
                   <span className="text-sm font-medium text-gray-600">Pendentes/Atrasados</span>
                 </div>
-                <span className="font-bold text-primary-dark">
+                <span className="font-bold text-slate-900">
                   {reminders.filter(r => r.status === "ativo" && new Date(r.date) < new Date()).length + 
                    userEvents.filter(e => e.status === "atrasado").length}
                 </span>
@@ -337,13 +337,13 @@ export function Reminders() {
                   </div>
                   <span className="text-sm font-medium text-gray-600">Concluídos (Mês)</span>
                 </div>
-                <span className="font-bold text-primary-dark">{reminders.filter(r => r.status === "concluido").length}</span>
+                <span className="font-bold text-slate-900">{reminders.filter(r => r.status === "concluido").length}</span>
               </div>
             </div>
           </div>
 
           {/* Quick Tips */}
-          <div className="p-6 bg-primary-dark text-white rounded-3xl shadow-xl">
+          <div className="p-6 bg-white text-slate-900 rounded-3xl shadow-xl">
             <div className="flex items-center gap-2 mb-4 text-primary-green">
               <Sparkles size={20} />
               <h3 className="font-bold">Dica Inteligente</h3>
@@ -363,10 +363,10 @@ export function Reminders() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-white rounded-4xl p-8 shadow-2xl"
+              className="w-full max-w-lg bg-white rounded-4xl p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
             >
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-primary-dark">
+                <h2 className="text-2xl font-bold text-slate-900">
                   Novo {activeTab === "reminders" ? "Lembrete" : "Evento"}
                 </h2>
                 <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
@@ -480,7 +480,7 @@ export function Reminders() {
                       id="recurrent"
                       checked={formData.recurrent}
                       onChange={(e) => setFormData({ ...formData, recurrent: e.target.checked })}
-                      className="rounded border-gray-300 text-primary-dark focus:ring-primary-dark"
+                      className="rounded border-gray-300 text-slate-900 focus:ring-primary-dark"
                     />
                     <label htmlFor="recurrent" className="text-sm font-medium text-gray-700">Recorrente</label>
                     
@@ -518,7 +518,7 @@ export function Reminders() {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-6 py-3 rounded-xl bg-primary-dark font-bold text-white hover:bg-primary-dark/90 transition-all shadow-lg shadow-primary-dark/10"
+                    className="flex-1 px-6 py-3 rounded-xl bg-white font-bold text-slate-900 hover:bg-white/90 transition-all shadow-lg shadow-primary-dark/10"
                   >
                     Criar
                   </button>
@@ -561,7 +561,7 @@ function ReminderCard({ reminder, onDone, onDelete, onExecute, accounts }: {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className={cn("font-bold text-primary-dark", reminder.status === "concluido" && "line-through text-gray-400")}>
+              <h4 className={cn("font-bold text-slate-900", reminder.status === "concluido" && "line-through text-gray-400")}>
                 {reminder.title}
               </h4>
               {reminder.recurrent && <Repeat size={14} className="text-gray-400" />}
@@ -624,7 +624,7 @@ function ReminderCard({ reminder, onDone, onDelete, onExecute, accounts }: {
           className="mt-4 p-4 bg-gray-50 rounded-2xl space-y-3"
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-primary-dark">Executar Transação</span>
+            <span className="text-sm font-bold text-slate-900">Executar Transação</span>
             <span className="text-sm font-bold text-primary-green">{formatCurrency(reminder.actionData?.value || 0)}</span>
           </div>
           <div className="flex gap-2">
@@ -639,7 +639,7 @@ function ReminderCard({ reminder, onDone, onDelete, onExecute, accounts }: {
             </select>
             <button
               onClick={() => onExecute(selectedAccount)}
-              className="px-4 py-2 bg-primary-dark text-white text-sm font-bold rounded-xl hover:bg-primary-dark/90"
+              className="px-4 py-2 bg-white text-slate-900 text-sm font-bold rounded-xl hover:bg-white/90"
             >
               Confirmar
             </button>
@@ -674,7 +674,7 @@ function EventCard({ event, onDelete, onUpdate }: {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className={cn("font-bold text-primary-dark", event.status === "concluido" && "line-through text-gray-400")}>
+              <h4 className={cn("font-bold text-slate-900", event.status === "concluido" && "line-through text-gray-400")}>
                 {event.name}
               </h4>
               {isOverdue && <span className="text-[10px] font-bold px-1.5 py-0.5 bg-red-100 text-red-600 rounded uppercase">Atrasado</span>}
@@ -685,7 +685,7 @@ function EventCard({ event, onDelete, onUpdate }: {
                 {new Date(event.dateInicio).toLocaleDateString()}
               </span>
               {event.value && (
-                <span className="flex items-center gap-1 text-primary-dark font-bold">
+                <span className="flex items-center gap-1 text-slate-900 font-bold">
                   <DollarSign size={12} />
                   {formatCurrency(event.value)}
                 </span>
@@ -724,7 +724,7 @@ function EmptyState({ title, icon }: { title: string, icon: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center p-12 bg-white rounded-4xl premium-shadow text-center">
       <div className="text-gray-200 mb-4">{icon}</div>
-      <h3 className="text-lg font-bold text-primary-dark">{title}</h3>
+      <h3 className="text-lg font-bold text-slate-900">{title}</h3>
       <p className="text-gray-500 text-sm max-w-xs mt-1">
         Comece a organizar sua vida financeira e pessoal hoje mesmo.
       </p>

@@ -41,25 +41,24 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
   const events = useMemo(() => {
     const allEvents: FinancialEvent[] = [];
 
-    // 1. Transactions (Future/Recurrent)
+    // 1. Transactions (All transactions)
     transactions.forEach(t => {
-      if (t.recurrent || new Date(t.date) > new Date()) {
-        allEvents.push({
-          id: `trans-${t.id}`,
-          userId: t.userId,
-          type: t.type === "income" ? "entrada" : "saida",
-          category: t.category,
-          value: t.value,
-          date: t.date,
-          recurrent: t.recurrent || false,
-          frequency: t.frequency,
-          origin: "transacao",
-          originId: t.id,
-          status: "pendente",
-          description: t.title,
-          createdAt: t.createdAt
-        });
-      }
+      const isPast = new Date(t.date || new Date().toISOString()) <= new Date();
+      allEvents.push({
+        id: `trans-${t.id}`,
+        userId: t.userId,
+        type: t.type === "income" ? "entrada" : "saida",
+        category: t.category || "Outros",
+        value: t.value || 0,
+        date: t.date || new Date().toISOString(),
+        recurrent: t.recurrent || false,
+        frequency: t.frequency,
+        origin: "transacao",
+        originId: t.id,
+        status: isPast ? "pago" : "pendente",
+        description: t.title || (t as any).description || (t as any).establishment || "Transação",
+        createdAt: t.createdAt || new Date().toISOString()
+      });
     });
 
     // 2. Debt Installments
@@ -348,18 +347,27 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(true);
+    setLastRefreshed(now);
     try {
       const result = await analyzeCalendar(events);
       setAnalysis(result);
-      setLastRefreshed(now);
     } catch (error: any) {
       const errorMessage = error?.message || "";
       if (errorMessage.includes("429") || errorMessage.includes("RESOURCE_EXHAUSTED")) {
         console.warn("Calendar analysis quota exceeded. Skipping refresh.");
-      } else if (errorMessage.includes("Rpc failed") || errorMessage.includes("500") || errorMessage.includes("xhr error")) {
-        console.warn("Calendar analysis failed due to transient network error (RPC/500).");
+      } else if (
+        errorMessage.includes("Rpc failed") || 
+        errorMessage.includes("500") || 
+        errorMessage.includes("502") || 
+        errorMessage.includes("503") || 
+        errorMessage.includes("xhr error") ||
+        errorMessage.includes("Failed to fetch") ||
+        errorMessage.includes("NetworkError") ||
+        errorMessage.includes("fetch")
+      ) {
+        console.warn("Calendar analysis temporarily unavailable (network/service). Retrying later.");
       } else {
-        console.error("Error analyzing calendar:", error);
+        console.warn("Notice analyzing calendar:", error);
       }
     } finally {
       setLoading(false);

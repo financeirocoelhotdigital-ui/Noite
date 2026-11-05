@@ -30,10 +30,10 @@ export const contas = {
 
       const [snap, snapTo] = await Promise.all([getDocs(q), getDocs(qTo)]);
       
-      const transactions = [
-        ...snap.docs.map(d => d.data() as Transaction),
-        ...snapTo.docs.map(d => d.data() as Transaction)
-      ];
+      const transactionsMap = new Map<string, Transaction>();
+      snap.docs.forEach(d => transactionsMap.set(d.id, { id: d.id, ...d.data() } as Transaction));
+      snapTo.docs.forEach(d => transactionsMap.set(d.id, { id: d.id, ...d.data() } as Transaction));
+      const transactions = Array.from(transactionsMap.values());
 
       // Calculate balance
       const balance = transactions.reduce((acc, t) => {
@@ -59,11 +59,12 @@ export const contas = {
     }
   },
   
-  async criarConta(userId: string, accountData: Omit<Account, 'id'>) {
+  async criarConta(userId: string, accountData: Omit<Account, 'id'> & { id?: string }) {
     try {
-      const accountRef = doc(collection(db, "accounts"));
+      const accountRef = accountData.id ? doc(db, "accounts", accountData.id) : doc(collection(db, "accounts"));
       const cleanAccountData = cleanData(accountData);
       const newAccount = { ...cleanAccountData, id: accountRef.id, userId };
+      
       await setDoc(accountRef, newAccount);
       return newAccount;
     } catch (error) {
@@ -82,11 +83,31 @@ export const contas = {
     }
   },
 
-  async deletarConta(accountId: string) {
+    async deletarConta(accountId: string) {
     try {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return;
+      
+      const q = query(collection(db, "transactions"), where("userId", "==", uid));
+      const querySnapshot = await getDocs(q);
+      const batch = writeBatch(db);
+      
+      let hasTransactions = false;
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data.accountId === accountId || data.toAccountId === accountId) {
+          hasTransactions = true;
+        }
+      });
+      
+      if (hasTransactions) {
+        throw new Error("Não é possível excluir uma conta que possui transações vinculadas.");
+      }
+      
       await deleteDoc(doc(db, "accounts", accountId));
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, `accounts/${accountId}`);
+      throw error;
     }
   },
 

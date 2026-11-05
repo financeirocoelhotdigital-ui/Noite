@@ -35,11 +35,11 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
         {/* User Quick Info */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-primary-dark flex items-center justify-center text-primary-lime font-black shadow-lg shadow-primary-dark/10">
+            <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center text-emerald-600 font-black shadow-lg shadow-primary-dark/10">
               {userProfile?.displayName?.charAt(0) || "U"}
             </div>
             <div>
-              <p className="text-xs font-black text-primary-dark uppercase tracking-tight">{userProfile?.displayName || "Usuário"}</p>
+              <p className="text-xs font-black text-slate-900 uppercase tracking-tight">{userProfile?.displayName || "Usuário"}</p>
               <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">Plano Premium</p>
             </div>
           </div>
@@ -50,11 +50,11 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
         </div>
 
         {/* Total Balance Card */}
-        <div className="bg-primary-dark rounded-[32px] p-8 text-white shadow-2xl shadow-primary-dark/20 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary-lime/5 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-primary-lime/10"></div>
-          <p className="text-[9px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">Patrimônio em Contas</p>
+        <div className="bg-white rounded-[32px] p-8 text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-primary-dark/20 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-emerald-50"></div>
+          <p className="text-[9px] font-black text-slate-900/40 uppercase tracking-[0.2em] mb-2">Patrimônio em Contas</p>
           <h3 className="text-3xl font-black tracking-tighter mb-6">{formatCurrency(totalBalance)}</h3>
-          <div className="flex items-center gap-2 text-[10px] font-black text-primary-lime bg-white/5 w-fit px-4 py-2 rounded-xl border border-white/5 backdrop-blur-sm uppercase tracking-widest">
+          <div className="flex items-center gap-2 text-[10px] font-black text-emerald-600 bg-white/5 w-fit px-4 py-2 rounded-xl border border-gray-50 backdrop-blur-sm uppercase tracking-widest">
             <TrendingUp size={14} />
             <span>+R$ 1.250,00 (Este Mês)</span>
           </div>
@@ -63,7 +63,7 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
         {/* Recent Transactions */}
         <section>
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-[10px] font-black text-primary-dark uppercase tracking-[0.2em]">Atividade Recente</h3>
+            <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Atividade Recente</h3>
             <button className="text-[10px] font-black text-primary-green hover:underline uppercase tracking-widest">Ver Tudo</button>
           </div>
           <div className="space-y-3">
@@ -76,7 +76,7 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
                   {t.type === "income" ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-black text-primary-dark truncate tracking-tight">{t.title || t.category}</p>
+                  <p className="text-[11px] font-black text-slate-900 truncate tracking-tight">{t.title || t.category}</p>
                   <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">{t.category}</p>
                 </div>
                 <p className={cn(
@@ -93,18 +93,18 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
         {/* Upcoming Bills */}
         <section>
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-[10px] font-black text-primary-dark uppercase tracking-[0.2em]">Contas a Vencer</h3>
+            <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Contas a Vencer</h3>
           </div>
           <div className="space-y-4">
             {upcomingDebts.length > 0 ? upcomingDebts.map((d) => (
               <div key={d.id} className="p-5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all group cursor-pointer">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-black text-primary-dark uppercase tracking-tight">{d.name}</span>
+                  <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{d.name}</span>
                   <span className="text-[9px] font-black text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg uppercase tracking-widest">Vence em 3 dias</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-black text-primary-dark tracking-tighter">{formatCurrency(d.remainingValue)}</span>
-                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 text-gray-400 group-hover:bg-primary-dark group-hover:text-white transition-all active:scale-90">
+                  <span className="text-base font-black text-slate-900 tracking-tighter">{formatCurrency(d.remainingValue)}</span>
+                  <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 text-gray-400 group-hover:bg-white group-hover:text-slate-900 transition-all active:scale-90">
                     <ChevronRight size={16} />
                   </button>
                 </div>
@@ -132,14 +132,14 @@ export function DesktopSummaryPanel({ userProfile }: DesktopSummaryPanelProps) {
         {/* Calendar Mini */}
         <section className="pt-4">
            <div className="flex items-center justify-between mb-6">
-            <h3 className="text-[10px] font-black text-primary-dark uppercase tracking-[0.2em]">Calendário</h3>
+            <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">Calendário</h3>
             <Calendar size={16} className="text-gray-400" />
           </div>
           <div className="grid grid-cols-7 gap-2">
             {Array.from({ length: 7 }).map((_, i) => (
               <div key={i} className={cn(
                 "h-10 flex flex-col items-center justify-center rounded-xl text-[10px] font-black transition-all cursor-pointer",
-                i === 3 ? "bg-primary-dark text-primary-lime shadow-lg shadow-primary-dark/20" : "text-gray-400 hover:bg-gray-50"
+                i === 3 ? "bg-white text-emerald-600 shadow-lg shadow-primary-dark/20" : "text-gray-400 hover:bg-gray-50"
               )}>
                 <span className="text-[8px] opacity-50 mb-0.5">SEG</span>
                 {10 + i}

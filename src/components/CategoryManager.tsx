@@ -185,7 +185,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-gray-50 md:relative md:z-0 md:h-full md:rounded-[40px] md:shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-gray-50 md:relative md:z-0 md:h-full md:rounded-[40px] md:shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
       {/* Header */}
       <div className="bg-white px-6 py-8 shadow-sm">
         <div className="flex items-center justify-between mb-6">
@@ -197,7 +197,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
               <ArrowLeft size={20} />
             </button>
             <div>
-              <h2 className="text-2xl font-black text-primary-dark tracking-tighter uppercase italic">Gerenciar Categorias</h2>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tighter uppercase italic">Gerenciar Categorias</h2>
               <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Organize suas finanças com inteligência</p>
             </div>
           </div>
@@ -206,7 +206,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
               setCatType(activeTab === "income" ? "income" : "expense");
               setIsAddingCategory(true);
             }}
-            className="h-12 w-12 rounded-2xl bg-primary-lime text-primary-dark flex items-center justify-center shadow-lg shadow-primary-lime/20 active:scale-90 transition-all"
+            className="h-12 w-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20 active:scale-90 transition-all"
           >
             <Plus size={24} strokeWidth={3} />
           </button>
@@ -218,7 +218,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
             onClick={() => setActiveTab("expense")}
             className={cn(
               "flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-              activeTab === "expense" ? "bg-white text-primary-dark shadow-sm" : "text-gray-400"
+              activeTab === "expense" ? "bg-white text-slate-900 shadow-sm" : "text-gray-400"
             )}
           >
             Despesas
@@ -227,7 +227,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
             onClick={() => setActiveTab("income")}
             className={cn(
               "flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-              activeTab === "income" ? "bg-white text-primary-dark shadow-sm" : "text-gray-400"
+              activeTab === "income" ? "bg-white text-slate-900 shadow-sm" : "text-gray-400"
             )}
           >
             Receitas
@@ -236,7 +236,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
             onClick={() => setActiveTab("tags")}
             className={cn(
               "flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-              activeTab === "tags" ? "bg-white text-primary-dark shadow-sm" : "text-gray-400"
+              activeTab === "tags" ? "bg-white text-slate-900 shadow-sm" : "text-gray-400"
             )}
           >
             Tags
@@ -308,7 +308,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
                     <TagIcon size={14} />
                   </div>
                   <div>
-                    <div className="text-xs font-black text-primary-dark tracking-tight">{tag.name}</div>
+                    <div className="text-xs font-black text-slate-900 tracking-tight">{tag.name}</div>
                     <div className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">{tag.usageCount} usos</div>
                   </div>
                 </div>
@@ -321,16 +321,16 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
       {/* Add/Edit Category Modal */}
       <AnimatePresence>
         {isAddingCategory && (
-          <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-sm p-4" onClick={resetCatForm}>
+          <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-sm p-4">
             <motion.div 
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              className="w-full max-w-lg bg-white rounded-t-[40px] p-8 pb-12 shadow-2xl"
+              className="w-full max-w-lg bg-white rounded-t-[40px] p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
               onClick={e => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-xl font-black text-primary-dark uppercase tracking-tighter italic">
+                <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">
                   {editingCategory ? "Editar Categoria" : "Nova Categoria"}
                 </h3>
                 <button onClick={resetCatForm} className="text-gray-400"><X size={24} /></button>
@@ -345,6 +345,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
                       type="text"
                       value={catName}
                       onChange={(e) => setCatName(e.target.value)}
+                      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleSaveCategory(); } }}
                       placeholder="Ex: Alimentação, Salário..."
                       className="w-full bg-gray-50 border-none rounded-2xl py-4 pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary-lime/20"
                     />
@@ -405,7 +406,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
                           onClick={() => setCatIcon(iconName)}
                           className={cn(
                             "h-12 w-12 rounded-2xl flex items-center justify-center transition-all active:scale-90",
-                            catIcon === iconName ? "bg-primary-dark text-white shadow-lg" : "bg-gray-50 text-gray-400"
+                            catIcon === iconName ? "bg-white text-slate-900 shadow-lg" : "bg-gray-50 text-gray-400"
                           )}
                         >
                           {IconComp && <IconComp size={20} />}
@@ -417,7 +418,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
 
                 <button 
                   onClick={handleSaveCategory}
-                  className="w-full py-4 bg-primary-dark text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary-dark/20 active:scale-95 transition-all"
+                  className="w-full py-4 bg-white text-slate-900 rounded-2xl font-black uppercase tracking-widest shadow-[0_8px_30px_rgba(0,0,0,0.04)] active:scale-95 transition-all"
                 >
                   {editingCategory ? "Salvar Alterações" : "Criar Categoria"}
                 </button>
@@ -430,15 +431,15 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
       {/* Add/Edit SubCategory Modal */}
       <AnimatePresence>
         {isAddingSubCategory && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={resetSubForm}>
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <motion.div 
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm bg-white rounded-[40px] p-8 shadow-2xl"
+              className="w-full max-w-sm bg-white rounded-[40px] p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
               onClick={e => e.stopPropagation()}
             >
-              <h3 className="text-lg font-black text-primary-dark uppercase tracking-tighter italic mb-6">
+              <h3 className="text-lg font-black text-slate-900 uppercase tracking-tighter italic mb-6">
                 {editingSubCategory ? "Editar Subcategoria" : "Nova Subcategoria"}
               </h3>
 
@@ -447,6 +448,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
                   type="text"
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleSaveSubCategory(isAddingSubCategory as string); } }}
                   placeholder="Nome da subcategoria..."
                   autoFocus
                   className="w-full bg-gray-50 border-none rounded-2xl py-4 px-6 text-sm font-bold focus:ring-2 focus:ring-primary-lime/20"
@@ -461,7 +463,7 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
                   </button>
                   <button 
                     onClick={() => handleSaveSubCategory(isAddingSubCategory)}
-                    className="flex-1 py-4 bg-primary-dark text-white rounded-2xl font-black uppercase tracking-widest text-[10px]"
+                    className="flex-1 py-4 bg-white text-slate-900 rounded-2xl font-black uppercase tracking-widest text-[10px]"
                   >
                     Salvar
                   </button>
@@ -477,13 +479,13 @@ export function CategoryManager({ onClose, initialTab = "expense" }: { onClose: 
               initial={{ scale: 0.9, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-sm rounded-[32px] bg-white p-6 shadow-2xl overflow-hidden relative"
+              className="w-full max-w-sm rounded-[32px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden relative"
             >
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-rose-50 flex items-center justify-center mb-4 text-rose-500">
                   <Trash2 size={32} />
                 </div>
-                <h3 className="text-xl font-black text-primary-dark tracking-tight mb-2">
+                <h3 className="text-xl font-black text-slate-900 tracking-tight mb-2">
                   Confirmar Exclusão
                 </h3>
                 <p className="text-sm font-medium text-gray-500 mb-6">
@@ -551,19 +553,19 @@ function CategoryItem({
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-4 flex-1 cursor-pointer" onClick={onToggle}>
           <div 
-            className="h-12 w-12 rounded-2xl flex items-center justify-center text-white shadow-lg"
+            className="h-12 w-12 rounded-2xl flex items-center justify-center text-slate-900 shadow-lg"
             style={{ backgroundColor: category.color }}
           >
             <IconComp size={24} />
           </div>
           <div>
-            <h4 className="text-sm font-black text-primary-dark tracking-tight">{category.name}</h4>
+            <h4 className="text-sm font-black text-slate-900 tracking-tight">{category.name}</h4>
             <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{subCategories.length} subcategorias</p>
           </div>
         </div>
 
         <div className="flex items-center gap-1">
-          <button onClick={onEdit} className="p-2 text-gray-400 hover:text-primary-dark transition-colors"><Edit2 size={16} /></button>
+          <button onClick={onEdit} className="p-2 text-gray-400 hover:text-slate-900 transition-colors"><Edit2 size={16} /></button>
           <button onClick={onDelete} className="p-2 text-gray-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
           <button onClick={onToggle} className="p-2 text-gray-400 transition-transform duration-300" style={{ transform: isExpanded ? "rotate(180deg)" : "none" }}>
             <ChevronDown size={20} />
@@ -590,14 +592,14 @@ function CategoryItem({
                       setIsSuggesting(false);
                     }}
                     disabled={isSuggesting}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-lime/20 text-primary-dark text-[9px] font-black uppercase tracking-tight active:scale-95 transition-all disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-slate-900 text-[9px] font-black uppercase tracking-tight active:scale-95 transition-all disabled:opacity-50"
                   >
                     <Sparkles size={12} />
                     {isSuggesting ? "Sugerindo..." : "IA Sugerir"}
                   </button>
                   <button 
                     onClick={onAddSub}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-dark text-white text-[9px] font-black uppercase tracking-tight active:scale-95 transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-[9px] font-black uppercase tracking-tight active:scale-95 transition-all"
                   >
                     <Plus size={12} />
                     Adicionar
@@ -611,7 +613,7 @@ function CategoryItem({
                     <div key={sub.id} className="flex items-center justify-between p-3 rounded-2xl bg-white border border-gray-100 group">
                       <span className="text-xs font-bold text-gray-600">{sub.name}</span>
                       <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => onEditSub(sub)} className="p-1.5 text-gray-400 hover:text-primary-dark"><Edit2 size={12} /></button>
+                        <button onClick={() => onEditSub(sub)} className="p-1.5 text-gray-400 hover:text-slate-900"><Edit2 size={12} /></button>
                         <button onClick={() => onDeleteSub(sub)} className="p-1.5 text-gray-400 hover:text-red-500"><Trash2 size={12} /></button>
                       </div>
                     </div>

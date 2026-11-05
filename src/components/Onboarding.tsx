@@ -61,10 +61,10 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
             className="space-y-6"
           >
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-green/10 text-primary-dark">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Wallet size={32} />
               </div>
-              <h2 className="text-2xl font-bold text-primary-dark">Bem-vindo, {userProfile.displayName}!</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Bem-vindo, {userProfile.displayName}!</h2>
               <p className="mt-2 text-gray-500">Vamos começar configurando sua base financeira.</p>
             </div>
             <div className="space-y-4">
@@ -100,10 +100,10 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
             className="space-y-6"
           >
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-green/10 text-primary-dark">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Users size={32} />
               </div>
-              <h2 className="text-2xl font-bold text-primary-dark">Contexto Familiar</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Contexto Familiar</h2>
               <p className="mt-2 text-gray-500">Como você gerencia suas finanças?</p>
             </div>
             <div className="grid grid-cols-1 gap-4">
@@ -121,7 +121,7 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
                   }`}
                 >
                   <div>
-                    <p className="font-semibold text-primary-dark">{item.label}</p>
+                    <p className="font-semibold text-slate-900">{item.label}</p>
                     <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
                   {data.familyContext === item.id && <Check className="text-primary-green" size={20} />}
@@ -139,10 +139,10 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
             className="space-y-6"
           >
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-green/10 text-primary-dark">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Target size={32} />
               </div>
-              <h2 className="text-2xl font-bold text-primary-dark">Seus Objetivos</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Seus Objetivos</h2>
               <p className="mt-2 text-gray-500">O que você quer alcançar primeiro?</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -168,7 +168,7 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
                     data.financialGoals?.includes(item.id) ? "border-primary-green bg-primary-green/5 ring-1 ring-primary-green" : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
-                  <p className="text-sm font-semibold text-primary-dark">{item.label}</p>
+                  <p className="text-sm font-semibold text-slate-900">{item.label}</p>
                 </button>
               ))}
             </div>
@@ -183,10 +183,10 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
             className="space-y-6"
           >
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-green/10 text-primary-dark">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Shield size={32} />
               </div>
-              <h2 className="text-2xl font-bold text-primary-dark">Perfil de Risco</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Perfil de Risco</h2>
               <p className="mt-2 text-gray-500">Como você lida com oscilações?</p>
             </div>
             <div className="space-y-4">
@@ -203,7 +203,7 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
                   }`}
                 >
                   <div>
-                    <p className="font-semibold text-primary-dark">{item.label}</p>
+                    <p className="font-semibold text-slate-900">{item.label}</p>
                     <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
                   {data.riskTolerance === item.id && <Check className="text-primary-green" size={20} />}
@@ -221,10 +221,10 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
             className="space-y-6"
           >
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-green/10 text-primary-dark">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <Heart size={32} />
               </div>
-              <h2 className="text-2xl font-bold text-primary-dark">Quase lá!</h2>
+              <h2 className="text-2xl font-bold text-slate-900">Quase lá!</h2>
               <p className="mt-2 text-gray-500">Qual sua maior dor financeira hoje?</p>
             </div>
             <div className="space-y-4">
@@ -242,7 +242,7 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
                   }`}
                 >
                   <div>
-                    <p className="font-semibold text-primary-dark">{item.label}</p>
+                    <p className="font-semibold text-slate-900">{item.label}</p>
                     <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
                   {data.mainObjective === item.id && <Check className="text-primary-green" size={20} />}
@@ -289,7 +289,7 @@ export function Onboarding({ userProfile, onComplete }: OnboardingProps) {
         )}
         <button
           onClick={handleNext}
-          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary-dark font-bold text-white shadow-lg shadow-primary-dark/10 transition-all active:scale-95"
+          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 font-bold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95"
         >
           {step === totalSteps ? "Concluir" : "Próximo"}
           {step !== totalSteps && <ChevronRight size={20} />}

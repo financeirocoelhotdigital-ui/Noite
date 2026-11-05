@@ -13,13 +13,13 @@ interface SettingsContextType {
   logout: (onLogout: () => void) => Promise<void>;
   executarResetCompleto: (userId: string) => Promise<void>;
   resetAppData: (userId: string) => Promise<void>;
-  testeClique: string;
-  setTesteClique: (val: string) => void;
 }
 
 const defaultSettings: UserSettings = {
   theme: 'light',
   notificationsEnabled: true,
+  spendingAlertsEnabled: true,
+  goalAlertsEnabled: true,
   biometricsEnabled: false,
   pinEnabled: false,
   currency: 'BRL (R$)',
@@ -39,7 +39,6 @@ const defaultSettings: UserSettings = {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [testeClique, setTesteClique] = useState("nenhum clique");
   const [settings, setSettings] = useState<UserSettings>(() => {
     const saved = localStorage.getItem('app_settings');
     return saved ? JSON.parse(saved) : defaultSettings;
@@ -196,15 +195,50 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             throw new Error("Arquivo de backup inválido.");
           }
 
-          const { doc, updateDoc, writeBatch } = await import('firebase/firestore');
-          const batch = writeBatch(db);
+          const { doc, writeBatch, collection } = await import('firebase/firestore');
+          let batch = writeBatch(db);
+          let opCount = 0;
           
           if (data.settings) {
             const userRef = doc(db, "users", userId);
             batch.update(userRef, { settings: data.settings });
+            opCount++;
           }
 
-          console.log("Dados para importação:", data);
+          const collectionsToImport = [
+            "transactions", "accounts", "goals", "debts", "receivables", 
+            "subscriptions", "wealth", "investments", "budgets"
+          ];
+
+          for (const collName of collectionsToImport) {
+            if (data[collName] && Array.isArray(data[collName])) {
+              for (const item of data[collName]) {
+                const itemData = { ...item };
+                const itemId = itemData.id;
+                delete itemData.id; // remove id from fields
+                
+                // Ensure userId is correct
+                itemData.userId = userId;
+
+                // Create a doc reference
+                const docRef = itemId ? doc(db, collName, itemId) : doc(collection(db, collName));
+                batch.set(docRef, itemData, { merge: true });
+                opCount++;
+
+                if (opCount >= 400) {
+                  await batch.commit();
+                  batch = writeBatch(db);
+                  opCount = 0;
+                }
+              }
+            }
+          }
+
+          if (opCount > 0) {
+            await batch.commit();
+          }
+
+          console.log("Dados importados com sucesso para o usuário:", userId);
           resolve();
         } catch (error) {
           reject(error);
@@ -216,23 +250,30 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const logout = async (onLogout: () => void) => {
-    const { signOut } = await import('firebase/auth');
-    await signOut(auth);
-    localStorage.removeItem('app_settings');
+    try {
+      localStorage.removeItem('app_settings');
+      localStorage.removeItem('finassist_custom_user');
+      localStorage.removeItem('finassist_last_path');
+      sessionStorage.clear();
+      const { signOut } = await import('firebase/auth');
+      await signOut(auth);
+    } catch (e) {
+      console.warn("Logout notice in SettingsContext:", e);
+    }
     setSettings(defaultSettings);
-    onLogout();
+    if (onLogout) {
+      onLogout();
+    }
   };
 
   const executarResetCompleto = async (userId: string) => {
-    setTesteClique("função executada");
-    console.log("Botão funcionando");
-    console.log("Iniciando reset total do aplicativo (executarResetCompleto)...");
+    
+    
     
     try {
       // 1. Clear Firestore data (receitas, despesas, dividas, emprestimos, metas, patrimonio, contas, transacoes)
       await resetAllData(userId);
-      setTesteClique("dados apagados");
-      console.log("Dados do Firestore limpos com sucesso.");
+      
 
       // 2. Reset settings to default
       const resetSettings: UserSettings = {
@@ -249,7 +290,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       localStorage.clear();
       sessionStorage.clear();
       localStorage.setItem('app_settings', JSON.stringify(resetSettings));
-      console.log("Armazenamento local e cache limpos.");
+      
 
       // 4. Update settings in Firestore if user still logged in
       const user = auth.currentUser;
@@ -261,11 +302,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           onboardingCompleted: false,
           onboardingData: null
         });
-        console.log("Perfil do usuário resetado no Firestore.");
+        
       }
 
-      console.log("Reset executado");
-      console.log("Reset concluído com sucesso.");
+      
+      
     } catch (error) {
       console.error("Erro durante o reset do app:", error);
       throw error;
@@ -277,7 +318,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   return (
-    <SettingsContext.Provider value={{ settings, updateSetting, updateProfile, resetAllData, exportData, importData, logout, executarResetCompleto, resetAppData, testeClique, setTesteClique }}>
+    <SettingsContext.Provider value={{ settings, updateSetting, updateProfile, resetAllData, exportData, importData, logout, executarResetCompleto, resetAppData }}>
       {children}
     </SettingsContext.Provider>
   );

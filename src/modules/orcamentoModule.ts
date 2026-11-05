@@ -1,16 +1,24 @@
-import { db, auth } from "../lib/firebase";
-import { collection, addDoc, updateDoc, deleteDoc, doc, query, where, getDocs, orderBy, limit } from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { collection, addDoc, updateDoc, deleteDoc, doc, query, where, getDocs } from "firebase/firestore";
 import { Budget } from "../types";
 import { handleFirestoreError, OperationType } from "../lib/error-handler";
+import { cleanData, parseCurrencyInput } from "../lib/utils";
 
 export const orcamento = {
   async criarOrcamento(userId: string, data: Omit<Budget, 'id'>) {
     try {
-      const docRef = await addDoc(collection(db, "budgets"), {
+      const cleanPlanned = parseCurrencyInput(data.plannedValue);
+      const cleanObj = cleanData({
         ...data,
+        plannedValue: cleanPlanned,
+        limit: cleanPlanned,
+        category: data.categoryName || "Geral",
+        categoryName: data.categoryName || "Geral",
         userId,
         createdAt: new Date().toISOString()
       });
+
+      const docRef = await addDoc(collection(db, "budgets"), cleanObj);
       return docRef.id;
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, "budgets");
@@ -20,8 +28,18 @@ export const orcamento = {
 
   async atualizarOrcamento(budgetId: string, data: Partial<Budget>) {
     try {
+      const sanitized: any = { ...data };
+      if (data.plannedValue !== undefined) {
+        const cleanVal = parseCurrencyInput(data.plannedValue);
+        sanitized.plannedValue = cleanVal;
+        sanitized.limit = cleanVal;
+      }
+      if (data.categoryName) {
+        sanitized.category = data.categoryName;
+      }
+      const cleanObj = cleanData(sanitized);
       const docRef = doc(db, "budgets", budgetId);
-      await updateDoc(docRef, data);
+      await updateDoc(docRef, cleanObj);
       return true;
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, `budgets/${budgetId}`);
@@ -41,7 +59,6 @@ export const orcamento = {
 
   async clonarOrcamentoMesAnterior(userId: string, currentMonth: number, currentYear: number) {
     try {
-      // Find previous month
       let prevMonth = currentMonth - 1;
       let prevYear = currentYear;
       if (prevMonth < 0) {
@@ -51,36 +68,32 @@ export const orcamento = {
 
       const q = query(
         collection(db, "budgets"),
-        where("userId", "==", userId),
-        where("month", "==", prevMonth),
-        where("year", "==", prevYear)
+        where("userId", "==", userId)
       );
 
       const snap = await getDocs(q);
       if (snap.empty) return false;
 
-      // Check if current month already has budgets
-      const qCurrent = query(
-        collection(db, "budgets"),
-        where("userId", "==", userId),
-        where("month", "==", currentMonth),
-        where("year", "==", currentYear)
-      );
-      const snapCurrent = await getDocs(qCurrent);
-      if (!snapCurrent.empty) return false;
+      const allBudgets = snap.docs.map(d => ({ id: d.id, ...d.data() } as Budget));
+      const prevBudgets = allBudgets.filter(b => b.month === prevMonth && b.year === prevYear);
+      if (prevBudgets.length === 0) return false;
 
-      // Clone
-      const promises = snap.docs.map(d => {
-        const data = d.data() as Budget;
-        const newBudget: Omit<Budget, 'id'> = {
+      const hasCurrent = allBudgets.some(b => b.month === currentMonth && b.year === currentYear);
+      if (hasCurrent) return false;
+
+      const promises = prevBudgets.map(data => {
+        const cleanPlanned = parseCurrencyInput(data.plannedValue);
+        const newBudget = cleanData({
           userId,
           categoryId: data.categoryId,
           categoryName: data.categoryName,
-          plannedValue: data.plannedValue,
+          category: data.categoryName || "Geral",
+          plannedValue: cleanPlanned,
+          limit: cleanPlanned,
           month: currentMonth,
           year: currentYear,
           createdAt: new Date().toISOString()
-        };
+        });
         return addDoc(collection(db, "budgets"), newBudget);
       });
 

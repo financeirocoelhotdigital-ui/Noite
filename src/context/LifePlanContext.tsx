@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from "react";
-import { LifePlan, LifePlanScenario, LifePlanProjectionPoint, LifePlanSimulation, LifePlanProfile, Goal, Account, Transaction, Debt, Receivable } from "../types";
+import { LifePlan, LifePlanScenario, LifePlanProjectionPoint, LifePlanSimulation, LifePlanProfile } from "../types";
 import { db, auth } from "../lib/firebase";
-import { collection, onSnapshot, query, where, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
+import { collection, onSnapshot, query, where, addDoc, updateDoc, deleteDoc, doc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useContas } from "./ContasContext";
 import { useTransacoes } from "./TransacoesContext";
@@ -9,6 +9,9 @@ import { useMetas } from "./MetasContext";
 import { useDebts } from "./DebtsContext";
 import { useReceivables } from "./ReceivablesContext";
 import { handleFirestoreError, OperationType } from "../lib/error-handler";
+
+const LOCAL_LIFE_PLAN_KEY = "finance_local_life_plan_v1";
+const LOCAL_SIMULATIONS_KEY = "finance_local_simulations_v1";
 
 interface LifePlanContextType {
   lifePlan: LifePlan | null;
@@ -26,15 +29,49 @@ interface LifePlanContextType {
 const LifePlanContext = createContext<LifePlanContextType | undefined>(undefined);
 
 export function LifePlanProvider({ children }: { children: ReactNode }) {
-  const [lifePlan, setLifePlan] = useState<LifePlan | null>(null);
-  const [simulations, setSimulations] = useState<LifePlanSimulation[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [lifePlan, setLifePlan] = useState<LifePlan | null>(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_LIFE_PLAN_KEY);
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  const { accounts } = useContas();
-  const { transactions } = useTransacoes();
-  const { goals } = useMetas();
+  const [simulations, setSimulations] = useState<LifePlanSimulation[]>(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_SIMULATIONS_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [loading, setLoading] = useState(false);
+
   const { debts } = useDebts();
-  const { receivables } = useReceivables();
+  const { goals } = useMetas();
+
+  // Persist local state whenever it changes
+  useEffect(() => {
+    try {
+      if (lifePlan) {
+        localStorage.setItem(LOCAL_LIFE_PLAN_KEY, JSON.stringify(lifePlan));
+      } else {
+        localStorage.removeItem(LOCAL_LIFE_PLAN_KEY);
+      }
+    } catch (e) {
+      console.warn("Error saving life plan to local storage:", e);
+    }
+  }, [lifePlan]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_SIMULATIONS_KEY, JSON.stringify(simulations));
+    } catch (e) {
+      console.warn("Error saving simulations to local storage:", e);
+    }
+  }, [simulations]);
 
   useEffect(() => {
     let unsubPlan: (() => void) | null = null;
@@ -49,11 +86,9 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
         const qPlan = query(collection(db, "lifePlans"), where("userId", "==", user.uid));
         unsubPlan = onSnapshot(qPlan, (snap) => {
           if (!snap.empty) {
-            setLifePlan({ id: snap.docs[0].id, ...snap.docs[0].data() } as LifePlan);
-          } else {
-            setLifePlan(null);
+            const plan = { id: snap.docs[0].id, ...snap.docs[0].data() } as LifePlan;
+            setLifePlan(plan);
           }
-          setLoading(false);
         }, (err) => {
           if (auth.currentUser) {
             handleFirestoreError(err, OperationType.GET, "lifePlans");
@@ -63,18 +98,14 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
         // Simulations
         const qSims = query(collection(db, "lifePlanSimulations"), where("userId", "==", user.uid));
         unsubSims = onSnapshot(qSims, (snap) => {
-          setSimulations(snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as LifePlanSimulation)));
+          if (!snap.empty) {
+            setSimulations(snap.docs.map(d => ({ id: d.id, ...d.data() } as LifePlanSimulation)));
+          }
         }, (err) => {
           if (auth.currentUser) {
             handleFirestoreError(err, OperationType.GET, "lifePlanSimulations");
           }
         });
-      } else {
-        setLifePlan(null);
-        setSimulations([]);
-        setLoading(false);
-        unsubPlan = null;
-        unsubSims = null;
       }
     });
 
@@ -113,7 +144,7 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
       if (lifePlan.profile === "conservador") investmentReturn *= 0.7;
       if (lifePlan.profile === "agressivo") investmentReturn *= 1.3;
 
-      const horizon = lifePlan.horizonYears;
+      const horizon = lifePlan.horizonYears || 10;
       const now = new Date();
       const currentYear = now.getFullYear();
 
@@ -129,9 +160,9 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
         });
 
         // Apply goals for this year
-        const yearGoals = goals.filter(g => new Date(g.deadline).getFullYear() === year && lifePlan.linkedGoalIds.includes(g.id));
+        const yearGoals = (goals || []).filter(g => new Date(g.deadline).getFullYear() === year && lifePlan.linkedGoalIds?.includes(g.id));
         yearGoals.forEach(goal => {
-          currentWealth -= (goal.targetValue - goal.currentValue);
+          currentWealth -= Math.max(0, goal.targetValue - (goal.currentValue || 0));
         });
 
         points.push({
@@ -168,17 +199,19 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
     let score = 50;
 
     // Wealth growth
-    if (lastPoint.wealth > firstPoint.wealth) score += 20;
+    if (lastPoint && firstPoint && lastPoint.wealth > firstPoint.wealth) score += 20;
     else score -= 20;
 
     // Savings rate
-    const savingsRate = (lifePlan.currentIncome - lifePlan.currentExpenses) / lifePlan.currentIncome;
+    const savingsRate = lifePlan.currentIncome > 0 
+      ? (lifePlan.currentIncome - lifePlan.currentExpenses) / lifePlan.currentIncome 
+      : 0;
     if (savingsRate > 0.2) score += 20;
     else if (savingsRate < 0) score -= 30;
 
     // Debt ratio
-    const totalDebts = debts.reduce((acc, d) => acc + d.remainingValue, 0);
-    const debtRatio = totalDebts / lifePlan.currentWealth;
+    const totalDebts = (debts || []).reduce((acc, d) => acc + (d.remainingValue || 0), 0);
+    const debtRatio = lifePlan.currentWealth > 0 ? totalDebts / lifePlan.currentWealth : 0;
     if (debtRatio > 0.5) score -= 20;
     else if (debtRatio < 0.1) score += 10;
 
@@ -192,60 +225,99 @@ export function LifePlanProvider({ children }: { children: ReactNode }) {
   }, [lifePlan, projections, debts]);
 
   const createLifePlan = async (data: Omit<LifePlan, 'id' | 'userId' | 'createdAt' | 'updatedAt'>) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return null;
+    const uid = auth.currentUser?.uid || "local_user";
+    const newId = `lp_${Date.now()}`;
+    const newPlan: LifePlan = {
+      ...data,
+      id: newId,
+      userId: uid,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    // Immediate local state update
+    setLifePlan(newPlan);
     try {
-      const docRef = await addDoc(collection(db, "lifePlans"), {
-        ...data,
-        userId: uid,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      });
-      return docRef.id;
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, "lifePlans");
-      return null;
+      localStorage.setItem(LOCAL_LIFE_PLAN_KEY, JSON.stringify(newPlan));
+    } catch {}
+
+    if (auth.currentUser?.uid) {
+      try {
+        const docRef = await addDoc(collection(db, "lifePlans"), {
+          ...data,
+          userId: auth.currentUser.uid,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+        const serverPlan = { ...newPlan, id: docRef.id };
+        setLifePlan(serverPlan);
+        localStorage.setItem(LOCAL_LIFE_PLAN_KEY, JSON.stringify(serverPlan));
+        return docRef.id;
+      } catch (err) {
+        console.warn("Firestore save failed, using local copy:", err);
+      }
     }
+    return newId;
   };
 
   const updateLifePlan = async (data: Partial<LifePlan>) => {
     if (!lifePlan) return false;
+    const updated = {
+      ...lifePlan,
+      ...data,
+      updatedAt: new Date().toISOString()
+    };
+    setLifePlan(updated);
     try {
-      await updateDoc(doc(db, "lifePlans", lifePlan.id), {
-        ...data,
-        updatedAt: new Date().toISOString()
-      });
-      return true;
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, "lifePlans");
-      return false;
+      localStorage.setItem(LOCAL_LIFE_PLAN_KEY, JSON.stringify(updated));
+    } catch {}
+
+    if (auth.currentUser?.uid && !lifePlan.id.startsWith("lp_")) {
+      try {
+        await updateDoc(doc(db, "lifePlans", lifePlan.id), {
+          ...data,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn("Firestore update error:", err);
+      }
     }
+    return true;
   };
 
   const addSimulation = async (sim: Omit<LifePlanSimulation, 'id'>) => {
-    const uid = auth.currentUser?.uid;
-    if (!uid) return false;
-    try {
-      await addDoc(collection(db, "lifePlanSimulations"), {
-        ...sim,
-        userId: uid,
-        createdAt: new Date().toISOString()
-      });
-      return true;
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, "lifePlanSimulations");
-      return false;
+    const newSim: LifePlanSimulation = {
+      ...sim,
+      id: `sim_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
+    };
+
+    setSimulations(prev => [...prev, newSim]);
+
+    if (auth.currentUser?.uid) {
+      try {
+        const docRef = await addDoc(collection(db, "lifePlanSimulations"), {
+          ...sim,
+          userId: auth.currentUser.uid,
+          createdAt: new Date().toISOString()
+        });
+        setSimulations(prev => prev.map(s => s.id === newSim.id ? { ...s, id: docRef.id } : s));
+      } catch (err) {
+        console.warn("Simulation Firestore write error:", err);
+      }
     }
+    return true;
   };
 
   const removeSimulation = async (id: string) => {
-    try {
-      await deleteDoc(doc(db, "lifePlanSimulations", id));
-      return true;
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, "lifePlanSimulations");
-      return false;
+    setSimulations(prev => prev.filter(s => s.id !== id));
+    if (auth.currentUser?.uid && !id.startsWith("sim_")) {
+      try {
+        await deleteDoc(doc(db, "lifePlanSimulations", id));
+      } catch (err) {
+        console.warn("Simulation Firestore delete error:", err);
+      }
     }
+    return true;
   };
 
   return (

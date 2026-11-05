@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { db, auth } from "../lib/firebase";
 import { Category, SubCategory, Tag } from "../types";
+import { getActiveUserId } from "../lib/authUtils";
 
 const DEFAULT_EXPENSE_CATEGORIES = [
   { name: "Alimentação", icon: "Utensils", color: "#EF4444" },
@@ -139,23 +140,28 @@ export const addOrUpdateTag = async (userId: string, tagName: string) => {
 };
 
 export const deleteCategory = async (categoryId: string) => {
-  const userId = auth.currentUser?.uid;
-  if (!userId) throw new Error("Usuário não autenticado");
+  const userId = auth.currentUser?.uid || getActiveUserId();
 
-  // Also delete subcategories
-  const subCategoriesRef = collection(db, "subCategories");
-  const q = query(
-    subCategoriesRef, 
-    where("userId", "==", userId), 
-    where("parentCategoryId", "==", categoryId)
-  );
-  const snapshot = await getDocs(q);
-  
-  const batch = writeBatch(db);
-  snapshot.docs.forEach(doc => batch.delete(doc.ref));
-  batch.delete(doc(db, "categories", categoryId));
-  
-  await batch.commit();
+  if (auth.currentUser) {
+    try {
+      // Also delete subcategories
+      const subCategoriesRef = collection(db, "subCategories");
+      const q = query(
+        subCategoriesRef, 
+        where("userId", "==", userId), 
+        where("parentCategoryId", "==", categoryId)
+      );
+      const snapshot = await getDocs(q);
+      
+      const batch = writeBatch(db);
+      snapshot.docs.forEach(doc => batch.delete(doc.ref));
+      batch.delete(doc(db, "categories", categoryId));
+      
+      await batch.commit();
+    } catch (e) {
+      console.warn("Notice: Firestore deleteCategory sync warning:", e);
+    }
+  }
 };
 
 export const updateCategory = async (categoryId: string, data: Partial<Category>) => {

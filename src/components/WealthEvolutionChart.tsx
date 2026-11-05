@@ -143,11 +143,11 @@ export const WealthEvolutionChart: React.FC<WealthEvolutionChartProps> = ({ item
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-xs font-bold text-emerald-600">Patrimônio Atual</span>
-                        <span className="text-sm font-black text-gray-900">{formatCurrency(payload[0].value as number)}</span>
+                        <span className="text-sm font-black text-slate-900">{formatCurrency(payload[0].value as number)}</span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-xs font-bold text-indigo-600">Total Investido</span>
-                        <span className="text-sm font-black text-gray-900">{formatCurrency(payload[1].value as number)}</span>
+                        <span className="text-sm font-black text-slate-900">{formatCurrency(payload[1].value as number)}</span>
                       </div>
                     </div>
                   </div>

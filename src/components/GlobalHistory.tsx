@@ -70,7 +70,7 @@ export function GlobalHistory() {
       {/* Header */}
       <div className="flex items-center justify-between px-1">
         <div>
-          <h2 className="text-3xl font-black tracking-tighter text-primary-dark uppercase italic">
+          <h2 className="text-3xl font-black tracking-tighter text-slate-900 uppercase italic">
             Histórico Global
           </h2>
           <div className="flex items-center gap-2 mt-1">
@@ -162,7 +162,7 @@ export function GlobalHistory() {
                       {getActionIcon(h.action)}
                     </div>
                     <div>
-                      <h4 className="text-xs font-black text-primary-dark tracking-tight uppercase">
+                      <h4 className="text-xs font-black text-slate-900 tracking-tight uppercase">
                         {h.description}
                       </h4>
                       <div className="flex items-center gap-2 mt-0.5">
@@ -203,7 +203,7 @@ export function GlobalHistory() {
                           {h.changes.map((change, i) => (
                             <div key={i} className="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm">
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-[9px] font-black text-primary-dark uppercase tracking-widest">
+                                <span className="text-[9px] font-black text-slate-900 uppercase tracking-widest">
                                   {change.description || change.field}
                                 </span>
                               </div>

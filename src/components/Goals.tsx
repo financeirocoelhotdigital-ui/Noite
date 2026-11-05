@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Goal, Account, GoalContribution } from "../types";
-import { formatCurrency, cn, formatDate } from "../lib/utils";
+import { formatCurrency, cn, formatDate, parseLocalDate, formatDateForInput, parseCurrencyInput } from "../lib/utils";
 import { 
   Target, Plus, Trash2, ChevronRight, Calendar, Edit2, 
   TrendingUp, Brain, Sparkles, AlertCircle, Info, 
@@ -43,85 +43,86 @@ export function Goals() {
   );
 
   return (
-    <div className="space-y-6 pb-24">
-      {/* Header */}
-      <div className="flex items-center justify-between px-1">
+    <div className="space-y-6 pb-24 max-w-5xl mx-auto px-4 md:px-6">
+      {/* Header matching Dashboard aesthetic */}
+      <div className="flex items-center justify-between pt-2">
         <div>
-          <h2 className="text-3xl font-black tracking-tighter text-primary-dark uppercase italic">
+          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
             Meus Objetivos
-          </h2>
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-1">
-            {goals.length} Metas Estratégicas Ativas
+          </h1>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">
+            {goals.length} metas estratégicas ativas
           </p>
         </div>
         <button 
           onClick={() => setIsAdding(true)}
-          className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-primary-dark text-primary-green shadow-2xl shadow-primary-dark/20 active:scale-90 transition-all duration-300"
+          className="flex items-center gap-2 bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2.5 rounded-2xl font-bold text-xs shadow-sm hover:shadow-md active:scale-95 transition-all"
         >
-          <Plus size={28} strokeWidth={3} />
+          <Plus size={18} strokeWidth={2.5} />
+          <span>Nova Meta</span>
         </button>
       </div>
 
-      {/* AI Strategy Card */}
-      <div className="rounded-[32px] bg-primary-dark p-6 text-white shadow-2xl relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-green/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-primary-green/20 transition-all duration-700" />
-        
+      {/* AI Strategy Card with Dashboard gradient style */}
+      <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#F4F9F6] to-[#E8F5E9] p-6 border border-emerald-100/60 shadow-[0_8px_30px_rgba(16,185,129,0.06)]">
         <div className="relative z-10">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-primary-green/20 flex items-center justify-center text-primary-green">
-                <Brain size={24} />
+              <div className="w-11 h-11 rounded-2xl bg-[#10B981] flex items-center justify-center text-white shadow-sm">
+                <Brain size={22} strokeWidth={2.5} />
               </div>
               <div>
-                <h3 className="text-lg font-black tracking-tight">Estrategista de Metas</h3>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-primary-green/60">IA de Decisão Ativa</p>
+                <h3 className="text-base font-bold text-slate-900 tracking-tight">Estrategista de Metas</h3>
+                <p className="text-[11px] font-bold text-[#065F46]">Inteligência Artificial Ativa</p>
               </div>
             </div>
             <button 
               onClick={handleAnalyze}
               disabled={isAnalyzing}
-              className="flex items-center gap-2 rounded-xl bg-primary-green px-4 py-2 text-[10px] font-black uppercase text-primary-dark hover:bg-white transition-colors disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-xl bg-white border border-emerald-200/80 px-4 py-2 text-xs font-bold text-[#065F46] hover:bg-emerald-50 transition-colors shadow-sm disabled:opacity-50"
             >
-              <Sparkles size={14} />
+              <Sparkles size={15} className="text-[#10B981]" />
               {isAnalyzing ? "Analisando..." : "Gerar Estratégia"}
             </button>
           </div>
 
           {aiAnalysis ? (
-            <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                <div className="flex items-center gap-2 text-primary-green mb-1">
-                  <ArrowUpRight size={16} />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Foco Prioritário</span>
+            <div className="space-y-3.5 animate-in fade-in slide-in-from-bottom-3 duration-400">
+              <div className="p-4 rounded-2xl bg-white/90 backdrop-blur-sm border border-emerald-100 shadow-sm">
+                <div className="flex items-center gap-1.5 text-[#065F46] font-bold text-xs mb-1.5">
+                  <ArrowUpRight size={15} strokeWidth={2.5} />
+                  <span>Foco Prioritário</span>
                 </div>
-                <p className="text-sm font-medium text-gray-200 leading-relaxed italic">
+                <p className="text-xs font-medium text-slate-700 leading-relaxed italic">
                   "{aiAnalysis.prioritySuggestion}"
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[8px] font-black uppercase tracking-widest text-gray-400 block mb-1">Visão de Futuro</span>
-                  <p className="text-[10px] font-bold text-primary-green">{aiAnalysis.futureVision}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-2xl bg-white/80 border border-emerald-100 shadow-sm">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Visão de Futuro</span>
+                  <p className="text-xs font-bold text-[#065F46]">{aiAnalysis.futureVision}</p>
                 </div>
-                <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[8px] font-black uppercase tracking-widest text-gray-400 block mb-1">Status Geral</span>
-                  <p className="text-[10px] font-bold text-primary-green">{aiAnalysis.healthCheck}</p>
+                <div className="p-3.5 rounded-2xl bg-white/80 border border-emerald-100 shadow-sm">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Status Geral</span>
+                  <p className="text-xs font-bold text-[#065F46]">{aiAnalysis.healthCheck}</p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {aiAnalysis.tips.map((tip: string, i: number) => (
-                  <div key={i} className="flex items-center gap-1.5 text-[9px] font-black uppercase bg-white/10 px-3 py-1.5 rounded-lg border border-white/5">
-                    <CheckCircle2 size={10} className="text-primary-green" />
-                    {tip}
-                  </div>
-                ))}
-              </div>
+              {aiAnalysis.tips && aiAnalysis.tips.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {aiAnalysis.tips.map((tip: string, i: number) => (
+                    <div key={i} className="flex items-center gap-1.5 text-[10px] font-bold text-slate-700 bg-white/90 px-3 py-1.5 rounded-xl border border-emerald-100 shadow-xs">
+                      <CheckCircle2 size={12} className="text-[#10B981]" />
+                      {tip}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
-            <div className="py-4 text-center">
-              <p className="text-xs text-gray-400 italic">Clique em "Gerar Estratégia" para que a IA analise seu progresso e sugira o melhor caminho.</p>
+            <div className="py-2 text-center">
+              <p className="text-xs text-slate-600 font-medium">Clique em <span className="font-bold text-[#065F46]">"Gerar Estratégia"</span> para que a IA analise seu progresso e recomende o melhor ritmo para atingir seus sonhos.</p>
             </div>
           )}
         </div>
@@ -141,16 +142,18 @@ export function Goals() {
         ))}
 
         {goals.length === 0 && (
-          <div className="py-20 text-center">
-            <div className="h-20 w-20 rounded-full bg-gray-50 flex items-center justify-center mx-auto text-gray-300 mb-4">
-              <Target size={40} />
+          <div className="py-16 text-center bg-white rounded-[24px] border border-slate-100 p-8 shadow-sm">
+            <div className="h-16 w-16 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto text-[#10B981] mb-3">
+              <Target size={32} />
             </div>
-            <p className="text-sm font-bold text-gray-500">Nenhum objetivo estratégico definido.</p>
+            <h3 className="text-base font-bold text-slate-800">Nenhum objetivo definido ainda</h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Crie seu primeiro objetivo para acompanhar a evolução e calcular aportes ideais automaticamente.</p>
             <button 
               onClick={() => setIsAdding(true)}
-              className="mt-4 text-xs font-black uppercase text-primary-green"
+              className="mt-4 inline-flex items-center gap-2 bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm"
             >
-              Começar agora
+              <Plus size={16} strokeWidth={2.5} />
+              Criar primeira meta
             </button>
           </div>
         )}
@@ -186,111 +189,117 @@ function GoalItem({ goal, index, onEdit, onAddValue, onViewHistory }: {
   onAddValue: () => void,
   onViewHistory: () => void
 }) {
-  const healthColors = {
-    verde: "bg-emerald-500",
+  const healthBadgeStyle = {
+    verde: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    amarelo: "bg-amber-50 text-amber-700 border-amber-200",
+    vermelho: "bg-rose-50 text-rose-700 border-rose-200"
+  };
+
+  const healthBarColor = {
+    verde: "bg-[#10B981]",
     amarelo: "bg-amber-500",
     vermelho: "bg-rose-500"
   };
 
   const healthText = {
     verde: "No Ritmo",
-    amarelo: "Risco",
+    amarelo: "Atenção",
     vermelho: "Atrasado"
   };
 
+  const currentHealth = (goal.health as keyof typeof healthBadgeStyle) || "verde";
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1 }}
-      className="group relative overflow-hidden rounded-[32px] bg-white border border-gray-100 p-6 premium-shadow hover:shadow-xl transition-all duration-300"
+      transition={{ delay: index * 0.05 }}
+      className="group relative overflow-hidden rounded-[24px] bg-white border border-slate-100 p-5 shadow-sm hover:shadow-md transition-all duration-300"
     >
-      {/* Health Indicator Line */}
-      <div className={cn("absolute top-0 left-0 right-0 h-1.5", healthColors[goal.health as keyof typeof healthColors])} />
-
-      <div className="flex items-start justify-between mb-6">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-gray-50 flex items-center justify-center text-primary-dark group-hover:scale-110 transition-transform duration-500">
-            <Target size={28} />
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#10B981]/10 flex items-center justify-center text-[#10B981] group-hover:scale-105 transition-transform">
+            <Target size={24} strokeWidth={2.2} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-black text-primary-dark tracking-tight leading-tight">{goal.name}</h3>
-              <div className={cn("px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest text-white", healthColors[goal.health as keyof typeof healthColors])}>
-                {healthText[goal.health as keyof typeof healthColors]}
-              </div>
+              <h3 className="text-base font-bold text-slate-900 tracking-tight leading-tight">{goal.name}</h3>
+              <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-bold border", healthBadgeStyle[currentHealth])}>
+                {healthText[currentHealth]}
+              </span>
             </div>
-            <div className="flex items-center gap-3 mt-1">
-              <div className="flex items-center gap-1 text-[10px] font-bold text-gray-400">
-                <Calendar size={12} />
-                {formatDate(goal.deadline)}
+            <div className="flex items-center gap-3 mt-1 text-slate-400 text-xs font-medium">
+              <div className="flex items-center gap-1">
+                <Calendar size={13} />
+                <span>{formatDate(goal.deadline)}</span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] font-bold text-gray-400">
-                <Clock size={12} />
-                {goal.monthsRemaining} meses restantes
+              <div className="flex items-center gap-1">
+                <Clock size={13} />
+                <span>{goal.monthsRemaining} meses</span>
               </div>
             </div>
           </div>
         </div>
+
         <div className="text-right">
-          <div className="text-xl font-black text-primary-dark tracking-tighter">
+          <div className="text-lg font-black text-slate-900 tracking-tight">
             {formatCurrency(goal.currentValue)}
           </div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+          <div className="text-[11px] font-medium text-slate-400">
             Meta: {formatCurrency(goal.targetValue)}
           </div>
         </div>
       </div>
 
       {/* Progress Bars */}
-      <div className="space-y-4 mb-6">
+      <div className="space-y-3 mb-4 bg-slate-50/70 p-3.5 rounded-2xl border border-slate-100">
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-gray-400">
+          <div className="flex justify-between text-[11px] font-bold text-slate-600">
             <span>Progresso Financeiro</span>
-            <span className="text-primary-dark">{Math.round(goal.financialProgress)}%</span>
+            <span className="text-[#065F46] font-black">{Math.round(goal.financialProgress)}%</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-gray-100 p-0.5">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
             <motion.div 
               initial={{ width: 0 }}
-              animate={{ width: `${goal.financialProgress}%` }}
-              className={cn("h-full rounded-full", healthColors[goal.health as keyof typeof healthColors])}
+              animate={{ width: `${Math.min(100, Math.max(0, goal.financialProgress))}%` }}
+              className={cn("h-full rounded-full transition-all duration-500", healthBarColor[currentHealth])}
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-gray-400">
-            <span>Tempo Decorrido</span>
-            <span className="text-gray-600">{Math.round(goal.timeProgress)}%</span>
+        <div className="space-y-1">
+          <div className="flex justify-between text-[10px] font-medium text-slate-400">
+            <span>Tempo decorrido ({goal.monthsRemaining}m restantes)</span>
+            <span>{Math.round(goal.timeProgress)}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-50">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/60">
             <motion.div 
               initial={{ width: 0 }}
-              animate={{ width: `${goal.timeProgress}%` }}
-              className="h-full bg-gray-200"
+              animate={{ width: `${Math.min(100, Math.max(0, goal.timeProgress))}%` }}
+              className="h-full bg-slate-400/80 rounded-full"
             />
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="p-3 rounded-2xl bg-gray-50 border border-gray-100">
-          <div className="flex items-center gap-1.5 text-gray-400 mb-1">
+      <div className="grid grid-cols-2 gap-2.5 mb-4">
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div className="flex items-center gap-1 text-slate-400 mb-0.5">
             <Calculator size={12} />
-            <span className="text-[8px] font-black uppercase tracking-widest">Aporte Mensal Necessário</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Aporte mensal ideal</span>
           </div>
-          <div className="text-sm font-black text-primary-dark">
+          <div className="text-xs font-black text-slate-800">
             {formatCurrency(goal.monthlyNeeded)}
           </div>
         </div>
-        <div className="p-3 rounded-2xl bg-gray-50 border border-gray-100">
-          <div className="flex items-center gap-1.5 text-gray-400 mb-1">
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div className="flex items-center gap-1 text-slate-400 mb-0.5">
             <TrendingUp size={12} />
-            <span className="text-[8px] font-black uppercase tracking-widest">Status de Ritmo</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Ritmo atual</span>
           </div>
-          <div className={cn("text-sm font-black", goal.isAhead ? "text-emerald-600" : "text-rose-600")}>
-            {goal.isAhead ? "Adiantado" : "Atrasado"}
+          <div className={cn("text-xs font-bold", goal.isAhead ? "text-emerald-700" : "text-rose-600")}>
+            {goal.isAhead ? "✓ Adiantado" : "⚠ Atrasado"}
           </div>
         </div>
       </div>
@@ -299,21 +308,24 @@ function GoalItem({ goal, index, onEdit, onAddValue, onViewHistory }: {
       <div className="flex gap-2">
         <button 
           onClick={onAddValue}
-          className="flex-1 h-12 rounded-2xl bg-primary-dark text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-primary-dark/10 active:scale-95 transition-all"
+          className="flex-1 h-11 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold shadow-sm active:scale-98 transition-all flex items-center justify-center gap-1.5"
         >
-          Aportar
+          <Plus size={16} strokeWidth={2.5} />
+          <span>Aportar</span>
         </button>
         <button 
           onClick={onViewHistory}
-          className="h-12 w-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-primary-green hover:text-primary-dark transition-all"
+          aria-label="Ver histórico"
+          className="h-11 w-11 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-all"
         >
-          <History size={18} />
+          <History size={16} />
         </button>
         <button 
           onClick={onEdit}
-          className="h-12 w-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-primary-green hover:text-primary-dark transition-all"
+          aria-label="Editar meta"
+          className="h-11 w-11 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-all"
         >
-          <Settings size={18} />
+          <Settings size={16} />
         </button>
       </div>
     </motion.div>
@@ -324,52 +336,78 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
   const { createGoal, updateGoal, deleteGoal, addContribution } = useMetas();
   
   const [name, setName] = useState(initialData?.name || "");
-  const [targetValue, setTargetValue] = useState(initialData?.targetValue?.toString() || "");
-  const [currentValue, setCurrentValue] = useState(initialData?.currentValue?.toString() || "0");
-  const [deadline, setDeadline] = useState(initialData?.deadline || "");
+  const [targetValue, setTargetValue] = useState(initialData?.targetValue != null ? String(initialData.targetValue) : "");
+  const [currentValue, setCurrentValue] = useState(initialData?.currentValue != null ? String(initialData.currentValue) : "0");
+  const [deadline, setDeadline] = useState(initialData?.deadline || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
   const [priority, setPriority] = useState(initialData?.priority || "media");
   const [category, setCategory] = useState(initialData?.category || "outros");
   const [linkedAccountId, setLinkedAccountId] = useState(initialData?.linkedAccountId || "");
-  const [autoContributionPercentage, setAutoContributionPercentage] = useState(initialData?.autoContributionPercentage?.toString() || "");
+  const [autoContributionPercentage, setAutoContributionPercentage] = useState(initialData?.autoContributionPercentage != null ? String(initialData.autoContributionPercentage) : "");
   const [isDynamic, setIsDynamic] = useState(initialData?.isDynamic || false);
   
   const [isAddingValue, setIsAddingValue] = useState(initialData?.isAddingValue || false);
   const [contributionValue, setContributionValue] = useState("");
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Simulator State
   const [simTarget, setSimTarget] = useState(initialData?.targetValue || 0);
-  const [simDeadline, setSimDeadline] = useState(initialData?.deadline || "");
+  const [simDeadline, setSimDeadline] = useState(deadline);
   const [simMonthly, setSimMonthly] = useState(0);
 
   useEffect(() => {
-    if (simTarget && simDeadline) {
+    const targetNum = parseCurrencyInput(simTarget);
+    if (targetNum > 0 && simDeadline) {
       const now = new Date();
-      const dl = new Date(simDeadline);
-      const diffMonths = Math.max(1, Math.ceil((dl.getTime() - now.getTime()) / (1000 * 60 * 60 * 24 * 30.44)));
-      setSimMonthly((simTarget - parseFloat(currentValue || "0")) / diffMonths);
+      const dl = parseLocalDate(simDeadline);
+      if (dl) {
+        const diffMonths = Math.max(1, Math.ceil((dl.getTime() - now.getTime()) / (1000 * 60 * 60 * 24 * 30.44)));
+        const currentNum = parseCurrencyInput(currentValue);
+        setSimMonthly(Math.max(0, (targetNum - currentNum) / diffMonths));
+      }
     }
   }, [simTarget, simDeadline, currentValue]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setLoading(true);
     
     try {
       if (isAddingValue && initialData) {
-        await addContribution(initialData.id, parseFloat(contributionValue), "manual");
+        const val = parseCurrencyInput(contributionValue);
+        if (val <= 0) {
+          setFormError("Informe um valor de aporte maior que zero.");
+          setLoading(false);
+          return;
+        }
+        await addContribution(initialData.id, val, "manual");
+        onClose();
       } else {
+        if (!name.trim()) {
+          setFormError("Informe o nome do objetivo.");
+          setLoading(false);
+          return;
+        }
+        const parsedTarget = parseCurrencyInput(targetValue);
+        if (parsedTarget <= 0) {
+          setFormError("Informe um valor meta maior que zero.");
+          setLoading(false);
+          return;
+        }
+        const parsedCurrent = parseCurrencyInput(currentValue);
+
         const data = {
-          name,
-          targetValue: parseFloat(targetValue),
-          currentValue: parseFloat(currentValue),
-          deadline,
+          name: name.trim(),
+          targetValue: parsedTarget,
+          currentValue: parsedCurrent,
+          deadline: deadline || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
           priority,
           category,
           linkedAccountId: linkedAccountId || null,
-          autoContributionPercentage: autoContributionPercentage ? parseFloat(autoContributionPercentage) : null,
+          autoContributionPercentage: autoContributionPercentage ? parseCurrencyInput(autoContributionPercentage) : null,
           isDynamic,
-          status: initialData?.status || "active"
+          status: (parsedTarget > 0 && parsedCurrent >= parsedTarget ? "completed" : (initialData?.status || "active")) as any
         };
 
         if (initialData?.id) {
@@ -377,10 +415,11 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
         } else {
           await createGoal(data as any);
         }
+        onClose();
       }
-      onClose();
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Erro ao salvar meta:", error);
+      setFormError(error?.message || "Ocorreu um erro ao processar. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -395,27 +434,34 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary-dark text-primary-green flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 text-[#10B981] flex items-center justify-center">
               {isAddingValue ? <TrendingUp size={20} /> : <Target size={20} />}
             </div>
-            <h3 className="text-xl font-black text-primary-dark">
+            <h3 className="text-xl font-black text-slate-900">
               {isAddingValue ? "Aportar Valor" : initialData ? "Editar Objetivo" : "Novo Objetivo"}
             </h3>
           </div>
-          <button onClick={onClose} className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+          <button onClick={onClose} className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-slate-700 transition-colors">
             <Plus className="rotate-45" size={20} />
           </button>
         </div>
+
+        {formError && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 flex items-center gap-2">
+            <AlertCircle size={16} className="shrink-0" />
+            <span>{formError}</span>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {isAddingValue ? (
@@ -423,7 +469,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
               <div className="space-y-1">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Valor do Aporte</label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-black text-primary-dark">R$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-black text-slate-900">R$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -431,7 +477,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                     autoFocus
                     value={contributionValue}
                     onChange={e => setContributionValue(e.target.value)}
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 pl-12 pr-4 text-2xl font-black text-primary-dark focus:ring-2 focus:ring-primary-green/20"
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 pl-12 pr-4 text-2xl font-black text-slate-900 focus:ring-2 focus:ring-[#10B981]/20"
                     placeholder="0,00"
                   />
                 </div>
@@ -446,11 +492,8 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                   type="text" 
                   required 
                   value={name} 
-                  onChange={e => {
-                    setName(e.target.value);
-                    setSimTarget(parseFloat(targetValue) || 0);
-                  }} 
-                  className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20" 
+                  onChange={e => setName(e.target.value)} 
+                  className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20" 
                   placeholder="Ex: Reserva de Emergência" 
                 />
               </div>
@@ -460,13 +503,14 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                   <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Valor Meta</label>
                   <input 
                     type="number" 
+                    step="0.01"
                     required 
                     value={targetValue} 
                     onChange={e => {
                       setTargetValue(e.target.value);
-                      setSimTarget(parseFloat(e.target.value) || 0);
+                      setSimTarget(parseCurrencyInput(e.target.value));
                     }} 
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20" 
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20" 
                     placeholder="R$ 0,00" 
                   />
                 </div>
@@ -480,20 +524,32 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                       setDeadline(e.target.value);
                       setSimDeadline(e.target.value);
                     }} 
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20" 
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20" 
                   />
                 </div>
               </div>
 
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Valor Atual Já Guardado</label>
+                <input 
+                  type="number" 
+                  step="0.01"
+                  value={currentValue} 
+                  onChange={e => setCurrentValue(e.target.value)} 
+                  className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20" 
+                  placeholder="R$ 0,00" 
+                />
+              </div>
+
               {/* Simulator Preview */}
               {(simTarget > 0 && simDeadline) && (
-                <div className="p-4 rounded-3xl bg-primary-green/10 border border-primary-green/20">
-                  <div className="flex items-center gap-2 text-primary-green mb-2">
+                <div className="p-4 rounded-3xl bg-emerald-50 border border-emerald-200/60">
+                  <div className="flex items-center gap-2 text-[#065F46] mb-1.5 font-bold">
                     <Calculator size={14} />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Simulador em Tempo Real</span>
+                    <span className="text-[10px] uppercase tracking-widest">Simulador em Tempo Real</span>
                   </div>
-                  <p className="text-xs font-bold text-primary-dark">
-                    Para atingir esta meta no prazo, você precisará guardar <span className="text-primary-green">{formatCurrency(simMonthly)}</span> por mês.
+                  <p className="text-xs font-bold text-slate-900 leading-relaxed">
+                    Para atingir esta meta no prazo, você precisará guardar <span className="text-[#10B981] font-black">{formatCurrency(simMonthly)}</span> por mês.
                   </p>
                 </div>
               )}
@@ -504,7 +560,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                   <select 
                     value={priority} 
                     onChange={e => setPriority(e.target.value as any)}
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20"
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20"
                   >
                     <option value="baixa">Baixa</option>
                     <option value="media">Média</option>
@@ -516,7 +572,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                   <select 
                     value={category} 
                     onChange={e => setCategory(e.target.value as any)}
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20"
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20"
                   >
                     <option value="reserva">Reserva</option>
                     <option value="viagem">Viagem</option>
@@ -532,7 +588,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                 <select 
                   value={linkedAccountId} 
                   onChange={e => setLinkedAccountId(e.target.value)}
-                  className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20"
+                  className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20"
                 >
                   <option value="">Nenhuma conta vinculada</option>
                   {accounts.map(acc => (
@@ -549,7 +605,7 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                     type="number" 
                     value={autoContributionPercentage} 
                     onChange={e => setAutoContributionPercentage(e.target.value)}
-                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-primary-dark focus:ring-2 focus:ring-primary-green/20"
+                    className="w-full rounded-2xl border-none bg-gray-50 py-4 px-5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-[#10B981]/20"
                     placeholder="Ex: 10"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-gray-400">%</span>
@@ -562,31 +618,32 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
                   id="isDynamic"
                   checked={isDynamic}
                   onChange={e => setIsDynamic(e.target.checked)}
-                  className="h-5 w-5 rounded-lg border-gray-300 text-primary-green focus:ring-primary-green"
+                  className="h-5 w-5 rounded-lg border-gray-300 text-[#10B981] focus:ring-[#10B981]"
                 />
                 <label htmlFor="isDynamic" className="flex flex-col cursor-pointer">
-                  <span className="text-xs font-bold text-primary-dark">Meta Dinâmica (Inflação)</span>
+                  <span className="text-xs font-bold text-slate-900">Meta Dinâmica (Inflação)</span>
                   <span className="text-[10px] text-gray-400">Ajustar valor da meta automaticamente com o tempo</span>
                 </label>
               </div>
             </>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-2">
             {initialData && !isAddingValue && (
               <button 
                 type="button"
                 onClick={handleDelete}
                 disabled={loading}
                 className="h-14 w-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition-colors"
+                title="Excluir meta"
               >
-                <Trash2 size={24} />
+                <Trash2 size={22} />
               </button>
             )}
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 rounded-2xl bg-primary-dark py-4 font-black text-white uppercase tracking-widest shadow-xl shadow-primary-dark/10 active:scale-95 transition-all disabled:opacity-50"
+              className="flex-1 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white py-4 font-black uppercase tracking-widest shadow-md active:scale-95 transition-all disabled:opacity-50 text-xs"
             >
               {loading ? "Processando..." : isAddingValue ? "Confirmar Aporte" : initialData ? "Salvar Alterações" : "Criar Objetivo"}
             </button>
@@ -598,43 +655,47 @@ function GoalForm({ onClose, initialData, accounts }: { onClose: () => void, ini
 }
 
 function GoalHistoryModal({ goal, onClose }: { goal: any, onClose: () => void }) {
+  const historyList = [...(goal.history || [])].sort(
+    (a: any, b: any) => (parseLocalDate(b.date)?.getTime() || 0) - (parseLocalDate(a.date)?.getTime() || 0)
+  );
+
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 backdrop-blur-sm">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[80vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[80vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary-dark text-primary-green flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 text-[#10B981] flex items-center justify-center">
               <History size={20} />
             </div>
             <div>
-              <h3 className="text-xl font-black text-primary-dark">Histórico de Aportes</h3>
+              <h3 className="text-xl font-black text-slate-900">Histórico de Aportes</h3>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{goal.name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+          <button onClick={onClose} className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-slate-700 transition-colors">
             <Plus className="rotate-45" size={20} />
           </button>
         </div>
 
         <div className="space-y-4">
-          {goal.history && goal.history.length > 0 ? (
-            goal.history.sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((item: any, i: number) => (
+          {historyList.length > 0 ? (
+            historyList.map((item: any, i: number) => (
               <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100">
                 <div className="flex items-center gap-3">
                   <div className={cn(
                     "h-10 w-10 rounded-xl flex items-center justify-center",
-                    item.type === "auto" ? "bg-primary-green/20 text-primary-green" : "bg-primary-dark/10 text-primary-dark"
+                    item.type === "auto" ? "bg-emerald-100 text-[#10B981]" : "bg-white text-slate-900 shadow-xs"
                   )}>
                     {item.type === "auto" ? <Sparkles size={18} /> : <TrendingUp size={18} />}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-primary-dark">
+                    <p className="text-sm font-bold text-slate-900">
                       {item.type === "auto" ? "Aporte Automático" : "Aporte Manual"}
                     </p>
                     <p className="text-[10px] text-gray-400 font-medium">{formatDate(item.date)}</p>

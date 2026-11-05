@@ -125,7 +125,12 @@
         "currentValue": { "type": "number" },
         "deadline": { "type": "string", "format": "date" },
         "priority": { "type": "string" },
-        "status": { "type": "string" }
+        "status": { "type": "string" },
+        "notified50": { "type": "boolean" },
+        "notified80": { "type": "boolean" },
+        "notified100": { "type": "boolean" },
+        "notifiedNearDeadline": { "type": "boolean" },
+        "notifiedOverdue": { "type": "boolean" }
       },
       "required": ["userId", "name", "targetValue", "currentValue"]
     },

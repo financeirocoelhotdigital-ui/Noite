@@ -12,6 +12,7 @@ import { TrendingUp, TrendingDown, Wallet, Target, PieChart, Users, ArrowUpRight
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, Legend } from "recharts";
 import { motion } from "framer-motion";
 import { cn } from "../lib/utils";
+import { DicaDoDia } from "./DicaDoDia";
 
 interface DashboardDesktopProps {
   userProfile: UserProfile;
@@ -63,14 +64,14 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
       title: "Saldo Total", 
       value: totalBalance, 
       icon: Wallet, 
-      bgColor: "bg-primary-dark", 
-      textColor: "text-white",
-      subTextColor: "text-white/50",
-      iconBg: "bg-primary-lime/20",
-      iconColor: "text-primary-lime",
+      bgColor: "bg-white", 
+      textColor: "text-slate-900",
+      subTextColor: "text-slate-900/50",
+      iconBg: "bg-emerald-50",
+      iconColor: "text-emerald-600",
       trend: "+2.4%",
-      trendColor: "text-primary-lime bg-primary-lime/10",
-      accentColor: "bg-primary-lime",
+      trendColor: "text-emerald-600 bg-emerald-50",
+      accentColor: "bg-emerald-500",
       isPrimary: true
     },
     { 
@@ -125,7 +126,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
             <div className="flex justify-between items-start relative z-10 w-full">
               <p className={cn(
                 "text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.15em] opacity-60",
-                stat.textColor === "text-white" ? "text-white" : "text-gray-500"
+                stat.textColor === "text-slate-900" ? "text-slate-900" : "text-gray-500"
               )}>
                 {stat.title}
               </p>
@@ -158,11 +159,14 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
         ))}
       </div>
 
+      {/* Dica do Dia */}
+      <DicaDoDia userProfile={userProfile} />
+
       {/* Main Line Chart - Full Width */}
       <div className="bg-white p-6 lg:p-8 rounded-[32px] border border-gray-100 shadow-sm">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
           <div>
-            <h3 className="text-xl font-black text-primary-dark uppercase tracking-tighter italic">Fluxo de Caixa</h3>
+            <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter italic">Fluxo de Caixa</h3>
             <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Análise de movimentações dos últimos 7 dias</p>
           </div>
         </div>
@@ -247,7 +251,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
           <div className="mb-8">
-            <h3 className="text-lg font-black text-primary-dark uppercase tracking-tighter italic">Distribuição</h3>
+            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tighter italic">Distribuição</h3>
             <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Gastos por Categoria</p>
           </div>
           <div className="flex flex-col md:flex-row items-center gap-8">
@@ -255,7 +259,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
                <div className="w-44 h-44 rounded-full border-[15px] border-gray-50 flex items-center justify-center">
                   <div className="text-center">
                     <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest">Total</p>
-                    <p className="text-xl font-black text-primary-dark">{formatCurrency(totalExpense)}</p>
+                    <p className="text-xl font-black text-slate-900">{formatCurrency(totalExpense)}</p>
                   </div>
                   <svg className="absolute inset-0 w-full h-full -rotate-90">
                     <circle cx="96" cy="96" r="75" fill="none" stroke="#F87171" strokeWidth="15" strokeDasharray="471" strokeDashoffset={471 * (1 - 0.65)} strokeLinecap="round" />
@@ -273,7 +277,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
                     <div className={cn("w-2.5 h-2.5 rounded-full", item.color)}></div>
                     <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{item.label}</span>
                   </div>
-                  <span className="text-xs font-black text-primary-dark">{item.value}</span>
+                  <span className="text-xs font-black text-slate-900">{item.value}</span>
                 </div>
               ))}
             </div>
@@ -281,35 +285,35 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
         </div>
 
         {/* Financial Diagnosis */}
-        <div className="bg-primary-dark rounded-[32px] p-8 text-white relative overflow-hidden shadow-xl shadow-primary-dark/20">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-primary-lime/5 rounded-full blur-3xl -mr-24 -mt-24"></div>
+        <div className="bg-white rounded-[32px] p-8 text-slate-900 relative overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+          <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-3xl -mr-24 -mt-24"></div>
           <div className="flex items-center justify-between mb-8 relative z-10">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-primary-lime border border-white/10">
+              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-emerald-600 border border-gray-50">
                 <ShieldCheck size={24} />
               </div>
               <div>
-                <h3 className="text-base font-black text-white tracking-tight uppercase">Diagnóstico IA</h3>
-                <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest">Saúde Financeira Premium</p>
+                <h3 className="text-base font-black text-slate-900 tracking-tight uppercase">Diagnóstico IA</h3>
+                <p className="text-[9px] text-slate-900/40 font-bold uppercase tracking-widest">Saúde Financeira Premium</p>
               </div>
             </div>
             <div className="text-right">
-              <span className="text-3xl font-black text-primary-lime">{userProfile.financialScore}</span>
-              <span className="text-xs font-bold text-white/30">/100</span>
+              <span className="text-3xl font-black text-emerald-600">{userProfile.financialScore}</span>
+              <span className="text-xs font-bold text-slate-900/30">/100</span>
             </div>
           </div>
           
           <div className="space-y-4 relative z-10">
-            <div className="p-5 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-md">
+            <div className="p-5 rounded-2xl bg-white/5 border border-gray-50 backdrop-blur-md">
               <div className="flex items-center gap-3 mb-3">
-                <Sparkles size={14} className="text-primary-lime" />
-                <p className="text-[9px] font-bold text-white/80 uppercase tracking-widest">Recomendação</p>
+                <Sparkles size={14} className="text-emerald-600" />
+                <p className="text-[9px] font-bold text-slate-900/80 uppercase tracking-widest">Recomendação</p>
               </div>
-              <p className="text-[11px] text-white/60 leading-relaxed font-medium italic">
+              <p className="text-[11px] text-slate-900/60 leading-relaxed font-medium italic">
                 "Seu score subiu 5 pontos! Continue mantendo suas despesas fixas abaixo de 50% da renda para atingir o nível 'Expert' em 3 meses."
               </p>
             </div>
-            <button onClick={() => onTabChange("diagnosis")} className="w-full py-4 bg-primary-lime text-primary-dark rounded-2xl font-black text-xs uppercase tracking-widest hover:brightness-105 transition-all active:scale-95 shadow-lg shadow-primary-lime/20">
+            <button onClick={() => onTabChange("diagnosis")} className="w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:brightness-105 transition-all active:scale-95 shadow-lg shadow-emerald-600/20">
               Ver Relatório Completo
             </button>
           </div>
@@ -321,7 +325,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
         {/* Recent Transactions */}
         <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-black text-primary-dark uppercase tracking-tight">Últimas Atividades</h3>
+            <h3 className="text-base font-black text-slate-900 uppercase tracking-tight">Últimas Atividades</h3>
             <button onClick={() => onTabChange("statement")} className="text-[10px] font-black text-primary-green flex items-center gap-1 uppercase tracking-widest hover:underline">
               Ver Tudo <ChevronRight size={12} />
             </button>
@@ -336,7 +340,7 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
                   {t.type === "income" ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-primary-dark truncate">{t.title || t.category}</p>
+                  <p className="text-xs font-bold text-slate-900 truncate">{t.title || t.category}</p>
                   <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">{t.category}</p>
                 </div>
                 <p className={cn(
@@ -353,18 +357,18 @@ export function DashboardDesktop({ userProfile, family, insights, debtors, onTab
         {/* Goals Progress */}
         <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-black text-primary-dark uppercase tracking-tight">Metas e Objetivos</h3>
+            <h3 className="text-base font-black text-slate-900 uppercase tracking-tight">Metas e Objetivos</h3>
             <button onClick={() => onTabChange("goals")} className="text-[10px] font-black text-primary-green flex items-center gap-1 uppercase tracking-widest hover:underline">
               Ver Todas <ChevronRight size={12} />
             </button>
           </div>
           <div className="space-y-4">
             {goalsStats.totalSaved > 0 ? (
-              <div className="p-6 rounded-3xl bg-bg-light border border-gray-100">
+              <div className="p-6 rounded-3xl bg-[#F4F7F6] border border-gray-100">
                 <div className="flex justify-between items-end mb-4">
                   <div>
                     <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Guardado</p>
-                    <p className="text-xl font-black text-primary-dark">{formatCurrency(goalsStats.totalSaved)}</p>
+                    <p className="text-xl font-black text-slate-900">{formatCurrency(goalsStats.totalSaved)}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">Saúde</p>

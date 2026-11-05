@@ -47,9 +47,9 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
     setError(null);
     try {
       const catNames = categories.filter(c => c.type === "expense").map(c => c.name);
-      console.log("Iniciando processamento da imagem...");
+      
       const data = await extractDataFromReceipt(base64, catNames);
-      console.log("Dados extraídos com sucesso:", data);
+      
       setExtractedData(data);
       setStep("confirm");
     } catch (err) {
@@ -103,17 +103,17 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary-lime/20 text-primary-dark flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-slate-900 flex items-center justify-center">
               <Camera size={20} />
             </div>
             <h3 className="text-xl font-bold">Capturar Nota Fiscal</h3>
@@ -125,13 +125,13 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
           <div className="space-y-6">
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="aspect-video rounded-[32px] border-2 border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-primary-lime hover:bg-primary-lime/5 transition-all group"
+              className="aspect-video rounded-[32px] border-2 border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-primary-lime hover:bg-emerald-500/5 transition-all group"
             >
               <div className="h-16 w-16 rounded-2xl bg-white shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Camera size={32} className="text-primary-lime" />
+                <Camera size={32} className="text-emerald-600" />
               </div>
               <div className="text-center">
-                <p className="font-bold text-primary-dark">Tirar foto da nota</p>
+                <p className="font-bold text-slate-900">Tirar foto da nota</p>
                 <p className="text-xs text-gray-400">Posicione a nota em local iluminado</p>
               </div>
             </div>
@@ -157,12 +157,12 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
           <div className="py-12 flex flex-col items-center justify-center gap-6">
             <div className="relative">
               <div className="h-24 w-24 rounded-full border-4 border-primary-lime/20 border-t-primary-lime animate-spin" />
-              <div className="absolute inset-0 flex items-center justify-center text-primary-lime">
+              <div className="absolute inset-0 flex items-center justify-center text-emerald-600">
                 <Sparkles size={32} />
               </div>
             </div>
             <div className="text-center">
-              <h4 className="text-lg font-bold text-primary-dark">Lendo Nota Fiscal...</h4>
+              <h4 className="text-lg font-bold text-slate-900">Lendo Nota Fiscal...</h4>
               <p className="text-xs text-gray-400 mt-1">Extraindo valores e produtos com IA</p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
             <div className="space-y-2">
               <button 
                 onClick={() => setShowRawText(!showRawText)}
-                className="text-[10px] font-black uppercase tracking-widest text-primary-lime bg-primary-lime/10 px-3 py-1 rounded-full hover:bg-primary-lime/20 transition-colors"
+                className="text-[10px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full hover:bg-emerald-50 transition-colors"
               >
                 {showRawText ? "Ocultar Texto Detectado" : "Ver Texto Detectado (Debug)"}
               </button>
@@ -187,8 +187,8 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="p-4 rounded-2xl bg-gray-900 text-primary-lime font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto border border-primary-lime/20">
-                      <p className="text-white/50 mb-2 uppercase tracking-widest font-black">Texto detectado:</p>
+                    <div className="p-4 rounded-2xl bg-gray-900 text-emerald-600 font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto border border-primary-lime/20">
+                      <p className="text-slate-900/50 mb-2 uppercase tracking-widest font-black">Texto detectado:</p>
                       {extractedData.rawText || "Nenhum texto bruto retornado."}
                     </div>
                   </motion.div>
@@ -208,19 +208,19 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                       type="text"
                       value={extractedData.establishment}
                       onChange={e => setExtractedData({...extractedData, establishment: e.target.value})}
-                      className="block w-full bg-transparent border-none p-0 text-sm font-bold text-primary-dark focus:ring-0"
+                      className="block w-full bg-transparent border-none p-0 text-sm font-bold text-slate-900 focus:ring-0"
                     />
                   </div>
                 </div>
                 <div className="text-right">
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total</span>
                   <div className="flex items-center justify-end gap-1">
-                    <span className="text-sm font-bold text-primary-dark">R$</span>
+                    <span className="text-sm font-bold text-slate-900">R$</span>
                     <input 
                       type="number"
                       value={extractedData.total}
                       onChange={e => setExtractedData({...extractedData, total: parseFloat(e.target.value)})}
-                      className="w-20 bg-transparent border-none p-0 text-lg font-black text-primary-dark focus:ring-0 text-right"
+                      className="w-20 bg-transparent border-none p-0 text-lg font-black text-slate-900 focus:ring-0 text-right"
                     />
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                       type="date"
                       value={extractedData.date}
                       onChange={e => setExtractedData({...extractedData, date: e.target.value})}
-                      className="block w-full bg-transparent border-none p-0 text-xs font-bold text-primary-dark focus:ring-0"
+                      className="block w-full bg-transparent border-none p-0 text-xs font-bold text-slate-900 focus:ring-0"
                     />
                   </div>
                 </div>
@@ -250,7 +250,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                     <select 
                       value={extractedData.category}
                       onChange={e => setExtractedData({...extractedData, category: e.target.value})}
-                      className="block w-full bg-transparent border-none p-0 text-xs font-bold text-primary-dark focus:ring-0"
+                      className="block w-full bg-transparent border-none p-0 text-xs font-bold text-slate-900 focus:ring-0"
                     >
                       {categories.filter(c => c.type === "expense").map(c => (
                         <option key={c.id} value={c.name}>{c.name}</option>
@@ -267,8 +267,8 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                 <div className="max-h-40 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
                   {extractedData.items.map((item, i) => (
                     <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-gray-50/50 border border-gray-100">
-                      <span className="text-xs font-bold text-primary-dark truncate flex-1 mr-4">{item.name}</span>
-                      <span className="text-xs font-black text-primary-dark">{formatCurrency(item.value)}</span>
+                      <span className="text-xs font-bold text-slate-900 truncate flex-1 mr-4">{item.name}</span>
+                      <span className="text-xs font-black text-slate-900">{formatCurrency(item.value)}</span>
                     </div>
                   ))}
                 </div>
@@ -328,7 +328,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
                 className="h-5 w-5 rounded-lg border-gray-300 text-rose-500 focus:ring-rose-500"
               />
               <div className="flex-1">
-                <span className="block text-xs font-bold text-primary-dark">Gasto Essencial</span>
+                <span className="block text-xs font-bold text-slate-900">Gasto Essencial</span>
                 <span className="text-[10px] text-gray-400">Marque se for uma despesa necessária</span>
               </div>
             </label>
@@ -336,7 +336,7 @@ export const ReceiptScanner: React.FC<ReceiptScannerProps> = ({ onClose, account
             <button 
               onClick={handleSave}
               disabled={loading || (!accountId && !cardId)}
-              className="w-full py-5 bg-primary-dark text-white rounded-[24px] font-black uppercase tracking-widest shadow-xl shadow-primary-dark/20 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+              className="w-full py-5 bg-white text-slate-900 rounded-[24px] font-black uppercase tracking-widest shadow-[0_8px_30px_rgba(0,0,0,0.04)] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
             >
               {loading ? <Loader2 className="animate-spin" size={24} /> : (
                 <>

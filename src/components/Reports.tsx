@@ -177,12 +177,12 @@ const Reports: React.FC<ReportsProps> = () => {
   };
 
   const reportCategories = [
-    { id: "general", label: "Relatório Geral", icon: FileText, color: "bg-primary-dark" },
-    { id: "categories", label: "Gastos por Categoria", icon: PieChart, color: "bg-primary-green text-primary-dark" },
-    { id: "emotions", label: "Gastos por Emoção", icon: TrendingUp, color: "bg-primary-red" },
-    { id: "family", label: "Renda Familiar", icon: Calendar, color: "bg-orange-500" },
-    { id: "wealth", label: "Evolução Patrimonial", icon: BarChart, color: "bg-primary-green text-primary-dark" },
-    { id: "debts", label: "Relatório de Dívidas", icon: AlertCircle, color: "bg-primary-red" },
+    { id: "general", label: "Relatório Geral", icon: FileText, color: "bg-slate-900 text-white" },
+    { id: "categories", label: "Gastos por Categoria", icon: PieChart, color: "bg-emerald-600 text-white" },
+    { id: "emotions", label: "Gastos por Emoção", icon: TrendingUp, color: "bg-rose-500 text-white" },
+    { id: "family", label: "Renda Familiar", icon: Calendar, color: "bg-orange-500 text-white" },
+    { id: "wealth", label: "Evolução Patrimonial", icon: BarChart, color: "bg-emerald-600 text-white" },
+    { id: "debts", label: "Relatório de Dívidas", icon: AlertCircle, color: "bg-rose-500 text-white" },
   ];
 
   const recentReports = [
@@ -204,10 +204,10 @@ const Reports: React.FC<ReportsProps> = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-primary-dark">Relatórios e Análises</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Relatórios e Análises</h1>
           <p className="text-sm text-gray-500">Exporte e analise seus dados financeiros</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-primary-dark text-white rounded-xl font-bold shadow-lg shadow-primary-dark/10 hover:bg-primary-dark/90 transition-all active:scale-95">
+        <button className="flex items-center gap-2 px-4 py-2 bg-white text-slate-900 border border-gray-200 rounded-xl font-bold shadow-sm hover:bg-gray-50 transition-all active:scale-95">
           <Filter size={18} />
           <span>Filtros Avançados</span>
         </button>
@@ -221,13 +221,13 @@ const Reports: React.FC<ReportsProps> = () => {
                   key={cat.id}
                   whileHover={{ y: -4 }}
                   onClick={() => handleReportClick(cat.id)}
-                  className="bg-white p-6 rounded-4xl border border-gray-100 premium-shadow flex flex-col items-center text-center gap-4 group transition-all hover:border-primary-green/30"
+                  className="bg-white p-6 rounded-4xl border border-gray-100 premium-shadow flex flex-col items-center text-center gap-4 group transition-all hover:border-primary-green/30 cursor-pointer"
                 >
-                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg", cat.color)}>
+                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg", cat.color)}>
                   <cat.icon size={24} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-primary-dark">{cat.label}</h4>
+                  <h4 className="font-bold text-slate-900">{cat.label}</h4>
                   <p className="text-[10px] text-gray-400 uppercase tracking-widest mt-1">Gerar Agora</p>
                 </div>
               </motion.button>
@@ -235,20 +235,20 @@ const Reports: React.FC<ReportsProps> = () => {
           </div>
 
           <div className="bg-white rounded-4xl p-6 border border-gray-100 premium-shadow">
-            <h3 className="text-lg font-bold text-primary-dark mb-6 px-2">Relatórios Recentes</h3>
+            <h3 className="text-lg font-bold text-slate-900 mb-6 px-2">Relatórios Recentes</h3>
             <div className="space-y-3">
               {recentReports.map((report, i) => (
                 <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100 group hover:bg-white hover:shadow-sm transition-all">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary-green/10 flex items-center justify-center text-primary-dark">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                       <FileText size={20} />
                     </div>
                     <div>
-                      <p className="font-bold text-primary-dark">{report.name}</p>
+                      <p className="font-bold text-slate-900">{report.name}</p>
                       <p className="text-xs text-gray-500">{report.date} • {report.size} • {report.format}</p>
                     </div>
                   </div>
-                  <button className="p-2 text-primary-dark hover:bg-primary-green/20 rounded-xl transition-colors">
+                  <button className="p-2 text-slate-900 hover:bg-emerald-50 rounded-xl transition-colors">
                     <Download size={20} />
                   </button>
                 </div>
@@ -258,26 +258,26 @@ const Reports: React.FC<ReportsProps> = () => {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-primary-dark rounded-4xl p-6 text-white">
+          <div className="bg-white rounded-4xl p-6 text-slate-900 border border-gray-100 premium-shadow">
             <h3 className="text-sm font-bold mb-4 flex items-center gap-2">
-              <TrendingUp size={16} className="text-primary-green" />
+              <TrendingUp size={16} className="text-emerald-600" />
               Análise de Tendência
             </h3>
-            <p className="text-xs text-gray-300 leading-relaxed font-medium">
+            <p className="text-xs text-gray-600 leading-relaxed font-medium">
               Seus gastos na categoria "Lazer" aumentaram 15% nos últimos 3 meses. Gerar um relatório detalhado pode ajudar a identificar onde economizar.
             </p>
-            <button className="mt-6 w-full py-3 bg-primary-green text-primary-dark rounded-xl font-bold text-xs hover:bg-primary-green/90 transition-colors">
+            <button className="mt-6 w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-600/20 cursor-pointer">
               Ver Análise Completa
             </button>
           </div>
 
           <div className="bg-white rounded-4xl p-6 border border-gray-100 premium-shadow">
-            <h3 className="text-sm font-bold text-primary-dark mb-4">Formatos de Exportação</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-4">Formatos de Exportação</h3>
             <div className="grid grid-cols-3 gap-2">
               {["PDF", "Excel", "CSV"].map((fmt, i) => (
                 <div key={i} className="flex flex-col items-center gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <span className="text-xs font-bold text-primary-dark">{fmt}</span>
-                  <div className="w-6 h-6 rounded bg-primary-green/20 flex items-center justify-center text-primary-dark">
+                  <span className="text-xs font-bold text-slate-900">{fmt}</span>
+                  <div className="w-6 h-6 rounded bg-primary-green/20 flex items-center justify-center text-slate-900">
                     <Download size={12} />
                   </div>
                 </div>

@@ -119,17 +119,17 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-2xl rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-2xl rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary-lime/20 text-primary-dark flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-emerald-50 text-slate-900 flex items-center justify-center">
               <FileText size={20} />
             </div>
             <h3 className="text-xl font-bold">Importar Extrato Bancário</h3>
@@ -141,13 +141,13 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
           <div className="space-y-6">
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="aspect-video rounded-[32px] border-2 border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-primary-lime hover:bg-primary-lime/5 transition-all group"
+              className="aspect-video rounded-[32px] border-2 border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center gap-4 cursor-pointer hover:border-primary-lime hover:bg-emerald-500/5 transition-all group"
             >
               <div className="h-16 w-16 rounded-2xl bg-white shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Upload size={32} className="text-primary-lime" />
+                <Upload size={32} className="text-emerald-600" />
               </div>
               <div className="text-center px-6">
-                <p className="font-bold text-primary-dark">Selecionar arquivo de extrato</p>
+                <p className="font-bold text-slate-900">Selecionar arquivo de extrato</p>
                 <p className="text-xs text-gray-400 mt-1">Suporta PDF, CSV, TXT e OFX</p>
               </div>
             </div>
@@ -172,12 +172,12 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
           <div className="py-12 flex flex-col items-center justify-center gap-6">
             <div className="relative">
               <div className="h-24 w-24 rounded-full border-4 border-primary-lime/20 border-t-primary-lime animate-spin" />
-              <div className="absolute inset-0 flex items-center justify-center text-primary-lime">
+              <div className="absolute inset-0 flex items-center justify-center text-emerald-600">
                 <FileText size={32} />
               </div>
             </div>
             <div className="text-center">
-              <h4 className="text-lg font-bold text-primary-dark">Processando Extrato...</h4>
+              <h4 className="text-lg font-bold text-slate-900">Processando Extrato...</h4>
               <p className="text-xs text-gray-400 mt-1">A IA está analisando as transações</p>
               <div className="mt-4 px-4 py-2 rounded-full bg-gray-100 inline-block">
                 <p className="text-[10px] font-black uppercase tracking-widest text-gray-500">
@@ -193,11 +193,11 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
             <div className="flex items-center justify-between bg-gray-50 p-4 rounded-2xl border border-gray-100">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Banco Detectado</p>
-                <p className="text-sm font-bold text-primary-dark">{extractedData.bankName}</p>
+                <p className="text-sm font-bold text-slate-900">{extractedData.bankName}</p>
               </div>
               <div className="text-right">
                 <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Período</p>
-                <p className="text-sm font-bold text-primary-dark">{extractedData.period}</p>
+                <p className="text-sm font-bold text-slate-900">{extractedData.period}</p>
               </div>
             </div>
 
@@ -206,14 +206,14 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400">Transações Detectadas ({extractedData.transactions.length})</h4>
                 <button 
                   onClick={() => setShowRawText(!showRawText)}
-                  className="text-[10px] font-bold text-primary-lime hover:underline"
+                  className="text-[10px] font-bold text-emerald-600 hover:underline"
                 >
                   {showRawText ? "Ocultar Texto" : "Ver Texto Bruto"}
                 </button>
               </div>
 
               {showRawText && (
-                <div className="p-4 rounded-2xl bg-gray-900 text-primary-lime font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto border border-primary-lime/20 mb-4">
+                <div className="p-4 rounded-2xl bg-gray-900 text-emerald-600 font-mono text-[10px] whitespace-pre-wrap max-h-40 overflow-y-auto border border-primary-lime/20 mb-4">
                   {extractedData.rawText || "Texto bruto não disponível para este processamento."}
                 </div>
               )}
@@ -234,7 +234,7 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
                           type="text" 
                           value={tx.description}
                           onChange={(e) => handleUpdateTransaction(index, "description", e.target.value)}
-                          className="bg-transparent border-none p-0 text-sm font-bold text-primary-dark focus:ring-0 w-full truncate"
+                          className="bg-transparent border-none p-0 text-sm font-bold text-slate-900 focus:ring-0 w-full truncate"
                         />
                       </div>
                       <div className="flex items-center gap-3 mt-1">
@@ -247,7 +247,7 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
                         <select
                           value={tx.category}
                           onChange={(e) => handleUpdateTransaction(index, "category", e.target.value)}
-                          className="bg-transparent border-none p-0 text-[10px] font-bold text-primary-lime focus:ring-0"
+                          className="bg-transparent border-none p-0 text-[10px] font-bold text-emerald-600 focus:ring-0"
                         >
                           {categories.filter(c => c.type === tx.type).map(c => (
                             <option key={c.id} value={c.name}>{c.name}</option>
@@ -263,7 +263,7 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
                           type="number" 
                           value={tx.value}
                           onChange={(e) => handleUpdateTransaction(index, "value", parseFloat(e.target.value))}
-                          className="bg-transparent border-none p-0 text-sm font-black text-primary-dark focus:ring-0 w-20 text-right"
+                          className="bg-transparent border-none p-0 text-sm font-black text-slate-900 focus:ring-0 w-20 text-right"
                         />
                       </div>
                       <button 
@@ -303,7 +303,7 @@ export const StatementImporter: React.FC<StatementImporterProps> = ({ onClose, a
             <button 
               onClick={handleSaveAll}
               disabled={loading || (!accountId && !cardId) || extractedData.transactions.length === 0}
-              className="w-full py-5 bg-primary-dark text-white rounded-[24px] font-black uppercase tracking-widest shadow-xl shadow-primary-dark/20 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+              className="w-full py-5 bg-white text-slate-900 rounded-[24px] font-black uppercase tracking-widest shadow-[0_8px_30px_rgba(0,0,0,0.04)] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
             >
               {loading ? <Loader2 className="animate-spin" size={24} /> : (
                 <>

@@ -6,9 +6,8 @@ import { registerSW } from 'virtual:pwa-register';
 
 const updateSW = registerSW({
   onNeedRefresh() {
-    if (confirm('Nova versão disponível. Recarregar?')) {
-      updateSW(true);
-    }
+    // Quietly prepare update without forcing abrupt page reloads
+    console.log('New content available');
   },
   onOfflineReady() {
     console.log('App is ready to work offline');

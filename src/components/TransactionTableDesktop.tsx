@@ -75,7 +75,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
                 onClick={() => setFilterType("all")}
                 className={cn(
                   "flex-1 md:flex-none px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
-                  filterType === "all" ? "bg-white text-primary-dark shadow-sm" : "text-gray-400 hover:text-primary-dark"
+                  filterType === "all" ? "bg-white text-slate-900 shadow-sm" : "text-gray-400 hover:text-slate-900"
                 )}
               >
                 Todos
@@ -112,7 +112,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
               "flex-1 lg:flex-none flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 shadow-lg",
               mode === "transfers" 
                 ? "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-600/10" 
-                : "bg-primary-dark text-white hover:brightness-110 shadow-primary-dark/10"
+                : "bg-white text-slate-900 hover:brightness-110 shadow-primary-dark/10"
             )}
           >
             {mode === "transfers" ? <Repeat size={16} strokeWidth={2.5} /> : <Plus size={16} />}
@@ -158,7 +158,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
                          t.type === "transfer" ? <Repeat size={18} /> : <TrendingDown size={18} />}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-sm font-black text-primary-dark tracking-tight">
+                        <span className="text-sm font-black text-slate-900 tracking-tight">
                           {t.type === "transfer" ? (t.notes || "Transferência") : t.title || t.establishment || t.incomeSource || t.category}
                         </span>
                         {t.type === "transfer" && accounts && (
@@ -179,15 +179,18 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
                     </span>
                   </td>
                   <td className="px-8 py-5">
-                    <div className="flex items-center gap-2.5">
-                      <div className={cn(
-                        "w-2 h-2 rounded-full shadow-sm",
-                        t.reconciled ? "bg-emerald-500" : "bg-amber-500"
-                      )} />
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                        {t.reconciled ? "Conciliado" : "Pendente"}
+                    {t.reconciled ? (
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-2 h-2 rounded-full shadow-sm bg-emerald-500" />
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                          Conciliado
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-[10px] font-black text-neutral-300 uppercase tracking-widest">
+                        -
                       </span>
-                    </div>
+                    )}
                   </td>
                   <td className="px-8 py-5">
                     {(() => {
@@ -208,7 +211,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                       <button 
                         onClick={() => onEdit(t)}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100 text-gray-400 hover:text-primary-dark hover:border-primary-dark transition-all"
+                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100 text-gray-400 hover:text-slate-900 hover:border-primary-dark transition-all"
                       >
                         <Edit2 size={14} />
                       </button>
@@ -231,7 +234,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
             <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center text-gray-200 mb-4">
               <Search size={40} />
             </div>
-            <h3 className="text-lg font-bold text-primary-dark">Nenhuma transação encontrada</h3>
+            <h3 className="text-lg font-bold text-slate-900">Nenhuma transação encontrada</h3>
             <p className="text-sm text-gray-400 max-w-xs">Tente ajustar seus filtros ou pesquisar por outro termo.</p>
           </div>
         )}
@@ -239,15 +242,15 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="p-6 border-t border-gray-50 flex items-center justify-between bg-bg-light/30">
+        <div className="p-6 border-t border-gray-50 flex items-center justify-between bg-[#F4F7F6]/30">
           <p className="text-xs font-bold text-gray-400">
-            Mostrando <span className="text-primary-dark">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="text-primary-dark">{Math.min(currentPage * itemsPerPage, filteredTransactions.length)}</span> de <span className="text-primary-dark">{filteredTransactions.length}</span> transações
+            Mostrando <span className="text-slate-900">{(currentPage - 1) * itemsPerPage + 1}</span> a <span className="text-slate-900">{Math.min(currentPage * itemsPerPage, filteredTransactions.length)}</span> de <span className="text-slate-900">{filteredTransactions.length}</span> transações
           </p>
           <div className="flex items-center gap-2">
             <button 
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => prev - 1)}
-              className="p-2 rounded-xl border border-gray-200 bg-white text-gray-400 hover:text-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="p-2 rounded-xl border border-gray-200 bg-white text-gray-400 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft size={18} />
             </button>
@@ -258,7 +261,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
                   onClick={() => setCurrentPage(page)}
                   className={cn(
                     "w-10 h-10 rounded-xl text-xs font-bold transition-all",
-                    currentPage === page ? "bg-primary-dark text-white shadow-lg shadow-primary-dark/20" : "bg-white text-gray-400 border border-gray-200 hover:border-primary-dark hover:text-primary-dark"
+                    currentPage === page ? "bg-white text-slate-900 shadow-lg shadow-primary-dark/20" : "bg-white text-gray-400 border border-gray-200 hover:border-primary-dark hover:text-slate-900"
                   )}
                 >
                   {page}
@@ -268,7 +271,7 @@ export function TransactionTableDesktop({ transactions, userProfile, onEdit, onA
             <button 
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => prev + 1)}
-              className="p-2 rounded-xl border border-gray-200 bg-white text-gray-400 hover:text-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="p-2 rounded-xl border border-gray-200 bg-white text-gray-400 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight size={18} />
             </button>

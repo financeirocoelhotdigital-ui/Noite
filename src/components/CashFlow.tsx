@@ -96,7 +96,7 @@ export function CashFlow() {
       {/* Header & Horizon Selector */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary-dark tracking-tight mb-1">Fluxo de Caixa Futuro</h1>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-1">Fluxo de Caixa Futuro</h1>
           <p className="text-gray-500 font-medium">Projeção inteligente do seu saldo para os próximos dias</p>
         </div>
         
@@ -107,7 +107,7 @@ export function CashFlow() {
               onClick={() => setHorizon(d)}
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold transition-all",
-                horizon === d ? "bg-primary-dark text-white shadow-lg shadow-primary-dark/20" : "text-gray-400 hover:text-primary-dark hover:bg-gray-50"
+                horizon === d ? "bg-white text-slate-900 shadow-lg shadow-primary-dark/20" : "text-gray-400 hover:text-slate-900 hover:bg-gray-50"
               )}
             >
               {d} Dias
@@ -124,12 +124,12 @@ export function CashFlow() {
           className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm"
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-2xl bg-primary-dark/5 flex items-center justify-center text-primary-dark">
+            <div className="w-10 h-10 rounded-2xl bg-white/5 flex items-center justify-center text-slate-900">
               <Wallet size={20} />
             </div>
             <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Saldo Atual</span>
           </div>
-          <p className="text-2xl font-black text-primary-dark">{formatCurrency(currentBalance)}</p>
+          <p className="text-2xl font-black text-slate-900">{formatCurrency(currentBalance)}</p>
         </motion.div>
 
         <motion.div 
@@ -139,13 +139,13 @@ export function CashFlow() {
           className="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm"
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-2xl bg-primary-lime/10 flex items-center justify-center text-primary-dark">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-slate-900">
               <TrendingUp size={20} />
             </div>
             <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Saldo Final Previsto</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <p className="text-2xl font-black text-primary-dark">{formatCurrency(finalBalance)}</p>
+            <p className="text-2xl font-black text-slate-900">{formatCurrency(finalBalance)}</p>
             <span className={cn(
               "text-xs font-bold px-2 py-0.5 rounded-full",
               isPositive ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
@@ -159,16 +159,16 @@ export function CashFlow() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-primary-dark p-6 rounded-[2.5rem] shadow-xl shadow-primary-dark/20 text-white"
+          className="bg-white p-6 rounded-[2.5rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)] text-slate-900"
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-primary-lime">
+            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-emerald-600">
               <AlertCircle size={20} />
             </div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-white/40">Alertas Detectados</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-900/40">Alertas Detectados</span>
           </div>
-          <p className="text-2xl font-black text-white">{alerts.length} Alertas</p>
-          <p className="text-xs font-medium text-white/50 mt-1">Clique para ver detalhes</p>
+          <p className="text-2xl font-black text-slate-900">{alerts.length} Alertas</p>
+          <p className="text-xs font-medium text-slate-900/50 mt-1">Clique para ver detalhes</p>
         </motion.div>
       </div>
 
@@ -176,18 +176,18 @@ export function CashFlow() {
       <div className="bg-white p-8 rounded-[3rem] border border-gray-100 shadow-sm">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-primary-lime/10 flex items-center justify-center text-primary-dark">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-slate-900">
               <LineChartIcon size={24} />
             </div>
             <div>
-              <h3 className="text-lg font-black text-primary-dark tracking-tight">Projeção de Saldo</h3>
+              <h3 className="text-lg font-black text-slate-900 tracking-tight">Projeção de Saldo</h3>
               <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Linha do tempo financeira</p>
             </div>
           </div>
           
           <button 
             onClick={() => setIsSimulating(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-primary-lime text-primary-dark rounded-2xl font-black text-sm shadow-lg shadow-primary-lime/20 hover:scale-105 transition-all active:scale-95"
+            className="flex items-center gap-2 px-6 py-3 bg-emerald-500 text-white rounded-2xl font-black text-sm shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all active:scale-95"
           >
             <Plus size={18} />
             Simular Evento
@@ -223,14 +223,14 @@ export function CashFlow() {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-primary-dark p-4 rounded-2xl shadow-2xl border border-white/10 text-white min-w-[200px]">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">
+                      <div className="bg-white p-4 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-50 text-slate-900 min-w-[200px]">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-900/40 mb-2">
                           {format(parseISO(data.date), "EEEE, dd 'de' MMMM", { locale: ptBR })}
                         </p>
-                        <p className="text-xl font-black text-primary-lime mb-3">{formatCurrency(data.balance)}</p>
+                        <p className="text-xl font-black text-emerald-600 mb-3">{formatCurrency(data.balance)}</p>
                         
                         {data.events.length > 0 && (
-                          <div className="space-y-2 pt-2 border-t border-white/5">
+                          <div className="space-y-2 pt-2 border-t border-gray-50">
                             {data.events.map((e: any) => (
                               <div key={e.id} className="flex items-center justify-between gap-3">
                                 <span className="text-[10px] font-bold truncate flex-1">{e.description}</span>
@@ -269,7 +269,7 @@ export function CashFlow() {
         {/* Alerts & Insights */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-black text-primary-dark tracking-tight">Alertas e Riscos</h3>
+            <h3 className="text-xl font-black text-slate-900 tracking-tight">Alertas e Riscos</h3>
             <span className="px-3 py-1 bg-rose-50 text-rose-600 rounded-full text-[10px] font-black uppercase tracking-widest">
               {alerts.length} Críticos
             </span>
@@ -325,12 +325,12 @@ export function CashFlow() {
             <button 
               onClick={handleAnalyze}
               disabled={isAnalyzing}
-              className="w-full p-6 bg-primary-dark text-white rounded-[2.5rem] flex items-center justify-center gap-3 font-black text-sm shadow-xl shadow-primary-dark/20 hover:scale-[1.02] transition-all active:scale-95 disabled:opacity-50"
+              className="w-full p-6 bg-white text-slate-900 rounded-[2.5rem] flex items-center justify-center gap-3 font-black text-sm shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:scale-[1.02] transition-all active:scale-95 disabled:opacity-50"
             >
               {isAnalyzing ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                <Sparkles size={20} className="text-primary-lime" />
+                <Sparkles size={20} className="text-emerald-600" />
               )}
               {isAnalyzing ? "Analisando Fluxo..." : "Gerar Diagnóstico por IA"}
             </button>
@@ -340,31 +340,31 @@ export function CashFlow() {
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-primary-dark p-8 rounded-[3rem] text-white shadow-2xl relative overflow-hidden"
+              className="bg-white p-8 rounded-[3rem] text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 p-8 opacity-10">
-                <Sparkles size={120} className="text-primary-lime" />
+                <Sparkles size={120} className="text-emerald-600" />
               </div>
               
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-2xl bg-primary-lime/20 flex items-center justify-center text-primary-lime">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
                     <Zap size={20} />
                   </div>
-                  <h3 className="text-xl font-black tracking-tight text-primary-lime">Diagnóstico Inteligente</h3>
+                  <h3 className="text-xl font-black tracking-tight text-emerald-600">Diagnóstico Inteligente</h3>
                 </div>
 
-                <p className="text-sm font-medium text-white/80 leading-relaxed mb-8">
+                <p className="text-sm font-medium text-slate-900/80 leading-relaxed mb-8">
                   {aiAnalysis.diagnosis}
                 </p>
 
                 <div className="space-y-6">
                   <div>
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-3">Plano de Ação</h4>
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900/40 mb-3">Plano de Ação</h4>
                     <div className="space-y-2">
                       {aiAnalysis.actionPlan.map((step: string, i: number) => (
                         <div key={i} className="flex items-center gap-3 text-sm font-bold">
-                          <div className="w-5 h-5 rounded-full bg-primary-lime text-primary-dark flex items-center justify-center text-[10px] shrink-0">{i+1}</div>
+                          <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shrink-0">{i+1}</div>
                           {step}
                         </div>
                       ))}
@@ -372,21 +372,21 @@ export function CashFlow() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-2xl bg-white/5 border border-white/5">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">Visão Futura</h4>
-                      <p className="text-xs font-medium text-white/70">{aiAnalysis.futureVision}</p>
+                    <div className="p-4 rounded-2xl bg-white/5 border border-gray-50">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900/40 mb-2">Visão Futura</h4>
+                      <p className="text-xs font-medium text-slate-900/70">{aiAnalysis.futureVision}</p>
                     </div>
-                    <div className="p-4 rounded-2xl bg-white/5 border border-white/5">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">Sugestão</h4>
-                      <p className="text-xs font-black text-primary-lime">{aiAnalysis.suggestions[0]?.title}</p>
-                      <p className="text-[10px] font-medium text-white/50 mt-1">{aiAnalysis.suggestions[0]?.description}</p>
+                    <div className="p-4 rounded-2xl bg-white/5 border border-gray-50">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900/40 mb-2">Sugestão</h4>
+                      <p className="text-xs font-black text-emerald-600">{aiAnalysis.suggestions[0]?.title}</p>
+                      <p className="text-[10px] font-medium text-slate-900/50 mt-1">{aiAnalysis.suggestions[0]?.description}</p>
                     </div>
                   </div>
                 </div>
 
                 <button 
                   onClick={() => setAiAnalysis(null)}
-                  className="mt-8 text-[10px] font-black uppercase tracking-widest text-white/30 hover:text-white transition-colors"
+                  className="mt-8 text-[10px] font-black uppercase tracking-widest text-slate-900/30 hover:text-slate-900 transition-colors"
                 >
                   Recalcular Diagnóstico
                 </button>
@@ -398,7 +398,7 @@ export function CashFlow() {
         {/* Simulations & Events */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-black text-primary-dark tracking-tight">Simulações Ativas</h3>
+            <h3 className="text-xl font-black text-slate-900 tracking-tight">Simulações Ativas</h3>
             {simulatedEvents.length > 0 && (
               <button 
                 onClick={clearSimulations}
@@ -421,13 +421,13 @@ export function CashFlow() {
                       {event.type === "income" ? <ArrowUpRight size={24} /> : <ArrowDownRight size={24} />}
                     </div>
                     <div>
-                      <p className="text-sm font-black text-primary-dark">{event.description}</p>
+                      <p className="text-sm font-black text-slate-900">{event.description}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                           {format(parseISO(event.date), "dd 'de' MMM", { locale: ptBR })}
                         </span>
                         <span className="w-1 h-1 bg-gray-200 rounded-full"></span>
-                        <span className="text-[10px] font-bold text-primary-lime uppercase tracking-widest bg-primary-dark px-1.5 py-0.5 rounded">Simulado</span>
+                        <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest bg-white px-1.5 py-0.5 rounded">Simulado</span>
                       </div>
                     </div>
                   </div>
@@ -457,7 +457,7 @@ export function CashFlow() {
 
           {/* Upcoming Real Events */}
           <div className="pt-4">
-            <h3 className="text-xl font-black text-primary-dark tracking-tight mb-6">Próximos Eventos Reais</h3>
+            <h3 className="text-xl font-black text-slate-900 tracking-tight mb-6">Próximos Eventos Reais</h3>
             <div className="space-y-3">
               {projection.flatMap(p => p.events).filter(e => !e.isSimulated).slice(0, 5).map((event, i) => (
                 <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50/50 border border-transparent hover:border-gray-100 transition-all">
@@ -467,7 +467,7 @@ export function CashFlow() {
                       event.type === "income" ? "bg-emerald-500" : "bg-rose-500"
                     )}></div>
                     <div>
-                      <p className="text-xs font-bold text-primary-dark">{event.description}</p>
+                      <p className="text-xs font-bold text-slate-900">{event.description}</p>
                       <p className="text-[10px] font-medium text-gray-400">
                         {format(parseISO(event.date), "dd/MM")} • {event.origin}
                       </p>
@@ -495,17 +495,17 @@ export function CashFlow() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsSimulating(false)}
-              className="absolute inset-0 bg-primary-dark/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-white/60 backdrop-blur-sm"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-lg bg-white rounded-[3rem] shadow-2xl overflow-hidden"
+              className="relative w-full max-w-lg bg-white rounded-[3rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden"
             >
               <div className="p-8 border-b border-gray-100 flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-black text-primary-dark tracking-tight">Simular Novo Evento</h3>
+                  <h3 className="text-xl font-black text-slate-900 tracking-tight">Simular Novo Evento</h3>
                   <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Impacto no fluxo de caixa</p>
                 </div>
                 <button 
@@ -577,7 +577,7 @@ export function CashFlow() {
 
                 <button 
                   onClick={handleAddSim}
-                  className="w-full py-5 bg-primary-dark text-white rounded-[2rem] font-black text-sm shadow-xl shadow-primary-dark/20 hover:scale-[1.02] transition-all active:scale-95"
+                  className="w-full py-5 bg-white text-slate-900 rounded-[2rem] font-black text-sm shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:scale-[1.02] transition-all active:scale-95"
                 >
                   Adicionar Simulação
                 </button>

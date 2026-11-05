@@ -73,7 +73,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
       await addActionItem(actionItem);
       // Mark insight as having an action generated
       // For now we just show a success message or disable the button
-      alert("Ação criada com sucesso no seu Plano de Ação!");
+      ((window as any).mostrarMensagem || window.alert)("Ação criada com sucesso no seu Plano de Ação!");
     } catch (error) {
       console.error("Error creating action from insight:", error);
     }
@@ -86,7 +86,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-2">
             <Zap className="w-8 h-8 text-indigo-600" />
             Insights Estratégicos
           </h1>
@@ -97,7 +97,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
         <button
           onClick={handleRefresh}
           disabled={isRefreshing || isLoading}
-          className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-slate-900 rounded-xl font-semibold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <RefreshCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
           {isRefreshing ? 'Analisando Dados...' : 'Gerar Novos Insights'}
@@ -136,7 +136,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
                         <span className="text-xs font-bold uppercase tracking-wider opacity-70">
                           {insight.type} • {insight.priority}
                         </span>
-                        <h3 className="text-lg font-bold text-gray-900">{insight.title}</h3>
+                        <h3 className="text-lg font-bold text-slate-900">{insight.title}</h3>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -160,19 +160,19 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
                   <div className="mt-4 space-y-4">
                     <div className="p-4 bg-white/50 rounded-xl border border-white/20">
                       <p className="text-gray-700 leading-relaxed">
-                        <span className="font-semibold text-gray-900">O que está acontecendo:</span> {insight.description}
+                        <span className="font-semibold text-slate-900">O que está acontecendo:</span> {insight.description}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1">
+                        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1">
                           <Info className="w-4 h-4" /> Por que isso importa?
                         </h4>
                         <p className="text-sm text-gray-600">{insight.explanation}</p>
                       </div>
                       <div className="space-y-1">
-                        <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1">
+                        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1">
                           <TrendingUp className="w-4 h-4" /> Impacto Esperado
                         </h4>
                         <p className="text-sm text-gray-600">{insight.impact}</p>
@@ -216,7 +216,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
                 <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Zap className="w-10 h-10 text-gray-300" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900">Nenhum insight ativo</h3>
+                <h3 className="text-xl font-bold text-slate-900">Nenhum insight ativo</h3>
                 <p className="text-gray-500 max-w-xs mx-auto mt-2">
                   Clique no botão acima para que nossa IA analise seus dados e gere novas sugestões.
                 </p>
@@ -227,14 +227,14 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
 
         <div className="space-y-8">
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-indigo-600" />
               Resumo da Análise
             </h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                 <span className="text-sm text-gray-600">Total de Insights</span>
-                <span className="font-bold text-gray-900">{insights.length}</span>
+                <span className="font-bold text-slate-900">{insights.length}</span>
               </div>
               <div className="flex items-center justify-between p-3 bg-red-50 rounded-xl">
                 <span className="text-sm text-red-600">Urgentes</span>
@@ -252,7 +252,7 @@ export const FinancialInsights: React.FC<FinancialInsightsProps> = ({ userProfil
           </div>
 
           <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
               <Archive className="w-5 h-5 text-gray-500" />
               Arquivados
             </h3>

@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { Transaction, Account, Card, Emotion, Category, SubCategory, Tag as TagType } from "../types";
 import { auth, db } from "../lib/firebase";
 import { doc, runTransaction, increment } from "firebase/firestore";
-import { formatCurrency, cn, cleanData } from "../lib/utils";
+import { formatCurrency, cn, cleanData, formatDate, parseLocalDate, formatDateForInput } from "../lib/utils";
 import { handleFirestoreError, OperationType } from "../lib/error-handler";
 import { transacoes } from "../modules/transacoesModule";
 import { useTransacoes } from "../context/TransacoesContext";
 import { useContas } from "../context/ContasContext";
 import { useCartoes } from "../context/CartoesContext";
 import { useCategorias } from "../context/CategoriasContext";
-import { addCategory } from "../services/categoryService";
+import { addCategory, addSubCategory } from "../services/categoryService";
 import { getBillingPeriod, calculateInstallments, syncInvoice } from "../lib/creditCardUtils";
 import { ReceiptScanner } from "./ReceiptScanner";
 import { StatementImporter } from "./StatementImporter";
@@ -149,10 +149,12 @@ export function Expenses() {
         (t.tags?.some(tag => tag.toLowerCase().includes(filter.toLowerCase()))) ||
         t.value.toString().includes(filter);
 
-      const tDate = new Date(t.date);
+      const tDate = parseLocalDate(t.date);
       const now = new Date();
       let matchesPeriod = true;
-      if (filterPeriod === "day") {
+      if (!tDate) {
+        matchesPeriod = false;
+      } else if (filterPeriod === "day") {
         matchesPeriod = tDate.toDateString() === now.toDateString();
       } else if (filterPeriod === "week") {
         const weekAgo = new Date();
@@ -164,7 +166,7 @@ export function Expenses() {
 
       return matchesSearch && matchesPeriod;
     })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => (parseLocalDate(b.date)?.getTime() || 0) - (parseLocalDate(a.date)?.getTime() || 0));
 
   const totalExpenses = expenseTransactions.reduce((acc, t) => acc + t.value, 0);
   const essentialExpenses = expenseTransactions.filter(t => t.essential).reduce((acc, t) => acc + t.value, 0);
@@ -175,7 +177,7 @@ export function Expenses() {
       {/* Header */}
       <div className="flex items-center justify-between px-1">
         <div>
-          <h2 className="text-3xl font-black tracking-tighter text-primary-dark uppercase italic">
+          <h2 className="text-3xl font-black tracking-tighter text-slate-900 uppercase italic">
             Minhas Despesas
           </h2>
           <div className="flex items-center gap-2 mt-1">
@@ -188,21 +190,21 @@ export function Expenses() {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => setIsImporting(true)}
-            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-primary-dark text-white shadow-2xl shadow-primary-dark/30 active:scale-90 transition-all duration-300"
+            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-white text-slate-900 shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-primary-dark/30 active:scale-90 transition-all duration-300"
             title="Importar Extrato"
           >
             <FileText size={24} strokeWidth={3} />
           </button>
           <button 
             onClick={() => setIsScanning(true)}
-            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-primary-lime text-primary-dark shadow-2xl shadow-primary-lime/30 active:scale-90 transition-all duration-300"
+            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-emerald-500 text-white shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-emerald-500/30 active:scale-90 transition-all duration-300"
             title="Escanear Nota Fiscal"
           >
             <Camera size={24} strokeWidth={3} />
           </button>
           <button 
             onClick={() => setIsAdding(true)}
-            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-rose-500 text-white shadow-2xl shadow-rose-500/30 active:scale-90 transition-all duration-300"
+            className="flex h-14 w-14 items-center justify-center rounded-[24px] bg-rose-500 text-white shadow-[0_8px_30px_rgba(0,0,0,0.04)] shadow-rose-500/30 active:scale-90 transition-all duration-300"
           >
             <Plus size={28} strokeWidth={3} />
           </button>
@@ -230,7 +232,7 @@ export function Expenses() {
             <AlertTriangle size={16} />
             <span className="text-[10px] font-black uppercase tracking-widest">Essenciais</span>
           </div>
-          <div className="text-2xl font-black text-primary-dark tracking-tighter">
+          <div className="text-2xl font-black text-slate-900 tracking-tighter">
             {formatCurrency(essentialExpenses)}
           </div>
           <div className="w-full bg-gray-100 h-1.5 rounded-full mt-3 overflow-hidden">
@@ -246,7 +248,7 @@ export function Expenses() {
             <Sparkles size={16} />
             <span className="text-[10px] font-black uppercase tracking-widest">Não Essenciais</span>
           </div>
-          <div className="text-2xl font-black text-primary-dark tracking-tighter">
+          <div className="text-2xl font-black text-slate-900 tracking-tighter">
             {formatCurrency(nonEssentialExpenses)}
           </div>
           <div className="w-full bg-gray-100 h-1.5 rounded-full mt-3 overflow-hidden">
@@ -412,7 +414,7 @@ function ExpenseItem({
           </div>
           
           <div>
-            <h4 className="text-sm font-black text-primary-dark tracking-tight">
+            <h4 className="text-sm font-black text-slate-900 tracking-tight">
               {t.establishment || t.category}
             </h4>
             <div className="flex items-center gap-2 mt-0.5">
@@ -421,7 +423,7 @@ function ExpenseItem({
               </span>
               <span className="h-1 w-1 rounded-full bg-gray-200" />
               <span className="text-[10px] font-bold text-gray-400">
-                {new Date(t.date).toLocaleDateString("pt-BR")}
+                {formatDate(t.date)}
               </span>
               {t.hasHistory && (
                 <>
@@ -435,7 +437,7 @@ function ExpenseItem({
 
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <div className="text-lg font-black tracking-tighter text-primary-dark">
+            <div className="text-lg font-black tracking-tighter text-slate-900">
               -{formatCurrency(t.value)}
             </div>
             <div className="text-[8px] font-black uppercase tracking-widest text-gray-400 mt-0.5">
@@ -448,7 +450,7 @@ function ExpenseItem({
               e.stopPropagation();
               onViewHistory();
             }}
-            className="h-10 w-10 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-primary-lime hover:text-primary-dark transition-all active:scale-90"
+            className="h-10 w-10 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-emerald-500 hover:text-white transition-all active:scale-90"
             title="Ver Histórico"
           >
             <History size={18} />
@@ -563,7 +565,7 @@ export function ExpenseForm({
   const [establishment, setEstablishment] = useState(initialData?.establishment || "");
   const [emotion, setEmotion] = useState<Emotion>(initialData?.emotion || "neutro");
   const [isImpulsive, setIsImpulsive] = useState(initialData?.isImpulsive || false);
-  const [date, setDate] = useState(initialData?.date ? new Date(initialData.date).toISOString().split("T")[0] : new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(formatDateForInput(initialData?.date));
   const [accountId, setAccountId] = useState(initialData?.accountId || "");
   const [cardId, setCardId] = useState(initialData?.cardId || "");
   const [essential, setEssential] = useState(initialData?.essential || false);
@@ -575,34 +577,58 @@ export function ExpenseForm({
   const [fiscalCategory, setFiscalCategory] = useState<string>(initialData?.fiscalCategory || "outros");
   const [tagInput, setTagInput] = useState("");
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const { addCategory: contextAddCategory, addSubCategory: contextAddSubCategory } = useCategorias();
   const [showBalanceWarning, setShowBalanceWarning] = useState(false);
   const [showInlineAddCategory, setShowInlineAddCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [showInlineAddSubCategory, setShowInlineAddSubCategory] = useState(false);
+  const [newSubCategoryName, setNewSubCategoryName] = useState("");
 
   const handleInlineAddCategory = async () => {
-    if (!newCategoryName.trim()) return;
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    const catName = newCategoryName.trim();
+    if (!catName) return;
 
+    setCategory(catName);
+    setNewCategoryName("");
+    setShowInlineAddCategory(false);
+
+    const uid = auth.currentUser?.uid || "default_user";
     try {
-      await addCategory({
+      await contextAddCategory({
         userId: uid,
-        name: newCategoryName.trim(),
+        name: catName,
         type: "expense",
         icon: "MoreHorizontal",
         color: "#EF4444"
       });
-      setCategory(newCategoryName.trim());
-      setNewCategoryName("");
-      setShowInlineAddCategory(false);
     } catch (error) {
-      console.error("Erro ao adicionar categoria rápida:", error);
+      console.warn("Aviso ao salvar nova categoria no banco (mantida localmente):", error);
     }
   };
 
   const expenseCategories = categories.filter(c => c.type === "expense");
   const currentCategory = expenseCategories.find(c => c.name === category);
   const relevantSubCategories = subCategories.filter(s => s.parentCategoryId === currentCategory?.id);
+
+  const handleInlineAddSubCategory = async () => {
+    const subCatName = newSubCategoryName.trim();
+    if (!subCatName) return;
+
+    setSubCategory(subCatName);
+    setNewSubCategoryName("");
+    setShowInlineAddSubCategory(false);
+
+    const uid = auth.currentUser?.uid || "default_user";
+    try {
+      await contextAddSubCategory({
+        userId: uid,
+        name: subCatName,
+        parentCategoryId: currentCategory?.id || ""
+      });
+    } catch (error) {
+      console.warn("Aviso ao salvar nova subcategoria no banco (mantida localmente):", error);
+    }
+  };
 
   const handleSuggest = async () => {
     if (!establishment && !notes) return;
@@ -654,14 +680,53 @@ export function ExpenseForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!value || !category || (!accountId && !cardId)) return;
+    if (!value) {
+      ((window as any).mostrarMensagem || window.alert)("Por favor, preencha o valor da transação.");
+      return;
+    }
 
-    const uid = auth.currentUser?.uid;
-    if (!uid) return;
+    let activeCategory = category;
+    if (showInlineAddCategory && newCategoryName.trim()) {
+      activeCategory = newCategoryName.trim();
+      setCategory(activeCategory);
+      setShowInlineAddCategory(false);
+      const uid = auth.currentUser?.uid || "default_user";
+      addCategory({
+        userId: uid,
+        name: activeCategory,
+        type: "expense",
+        icon: "MoreHorizontal",
+        color: "#EF4444"
+      }).catch(err => console.warn("Erro ao salvar categoria no banco:", err));
+      setNewCategoryName("");
+    }
+
+    let activeSubCategory = subCategory;
+    if (showInlineAddSubCategory && newSubCategoryName.trim()) {
+      activeSubCategory = newSubCategoryName.trim();
+      setSubCategory(activeSubCategory);
+      setShowInlineAddSubCategory(false);
+      const uid = auth.currentUser?.uid || "default_user";
+      addSubCategory({
+        userId: uid,
+        name: activeSubCategory,
+        parentCategoryId: currentCategory?.id || ""
+      }).catch(err => console.warn("Erro ao salvar subcategoria no banco:", err));
+      setNewSubCategoryName("");
+    }
+
+    if (!activeCategory) {
+      ((window as any).mostrarMensagem || window.alert)("Por favor, selecione uma categoria.");
+      return;
+    }
+    if (!accountId && !cardId) {
+      ((window as any).mostrarMensagem || window.alert)("Por favor, selecione uma conta ou cartão.");
+      return;
+    }
 
     const val = parseFloat(value);
     if (isNaN(val) || val <= 0) {
-      alert("Por favor, insira um valor válido.");
+      ((window as any).mostrarMensagem || window.alert)("Por favor, insira um valor válido.");
       return;
     }
 
@@ -672,16 +737,18 @@ export function ExpenseForm({
       }
     }
 
+    const matchedCategory = expenseCategories.find(c => c.name === activeCategory);
+
     const transactionData: any = {
       value: val,
       type: "expense",
-      category,
-      categoryId: currentCategory?.id,
-      subCategory,
+      category: activeCategory,
+      categoryId: matchedCategory?.id || currentCategory?.id || "",
+      subCategory: activeSubCategory,
       establishment,
       emotion,
       isImpulsive,
-      date: new Date(date).toISOString(),
+      date: formatDateForInput(date) + "T12:00:00.000Z",
       notes,
       accountId,
       cardId,
@@ -690,7 +757,7 @@ export function ExpenseForm({
       tags: selectedTags,
       fiscalType,
       fiscalCategory,
-      fiscalYear: new Date(date).getFullYear(),
+      fiscalYear: parseLocalDate(date)?.getFullYear() || new Date().getFullYear(),
       reconciled: false,
       createdAt: initialData?.createdAt || new Date().toISOString()
     };
@@ -713,12 +780,12 @@ export function ExpenseForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <motion.div
         initial={{ y: "100%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
-        className="w-full max-w-lg lg:max-w-2xl rounded-t-[40px] md:rounded-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
+        className="w-full max-w-lg lg:max-w-2xl rounded-t-[40px] md:rounded-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto custom-scrollbar"
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between">
@@ -786,7 +853,7 @@ export function ExpenseForm({
                 placeholder="Ex: Mercado, Posto"
               />
             </div>
-            <div className="space-y-1">
+            <div className={`space-y-1 ${showInlineAddCategory ? 'col-span-2' : ''}`}>
               <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Categoria</label>
               {showInlineAddCategory ? (
                 <div className="flex gap-2">
@@ -795,14 +862,15 @@ export function ExpenseForm({
                     placeholder="Nome..."
                     value={newCategoryName}
                     onChange={e => setNewCategoryName(e.target.value)}
-                    className="flex-1 rounded-xl border-none bg-gray-50 py-3 px-3 text-sm focus:ring-2 focus:ring-rose-500/20"
+                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleInlineAddCategory(); } }}
+                    className="flex-1 min-w-0 rounded-xl border-none bg-gray-50 py-3 px-3 text-sm focus:ring-2 focus:ring-rose-500/20"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={handleInlineAddCategory}
                     disabled={!newCategoryName.trim()}
-                    className="px-3 bg-rose-500 text-white rounded-xl text-xs font-bold hover:bg-rose-600 transition-colors disabled:opacity-50"
+                    className="px-3 shrink-0 bg-rose-500 text-white rounded-xl text-xs font-bold hover:bg-rose-600 transition-colors disabled:opacity-50"
                   >
                     OK
                   </button>
@@ -813,7 +881,7 @@ export function ExpenseForm({
                       setNewCategoryName("");
                       setCategory("");
                     }}
-                    className="px-2 bg-gray-100 text-gray-500 rounded-xl text-xs font-bold hover:bg-gray-200 transition-colors"
+                    className="px-2 shrink-0 bg-gray-100 text-gray-500 rounded-xl text-xs font-bold hover:bg-gray-200 transition-colors"
                   >
                     X
                   </button>
@@ -836,6 +904,9 @@ export function ExpenseForm({
                   {expenseCategories.map(c => (
                     <option key={c.id} value={c.name}>{getCategoryEmoji(c.icon)} {c.name}</option>
                   ))}
+                  {category && !expenseCategories.some(c => c.name === category) && (
+                    <option value={category}>📁 {category}</option>
+                  )}
                   <option value="ADD_NEW" className="text-rose-600 font-bold font-black">+ Nova Categoria...</option>
                 </select>
               )}
@@ -843,19 +914,62 @@ export function ExpenseForm({
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
+            <div className={`space-y-1 ${showInlineAddSubCategory ? 'col-span-2' : ''}`}>
               <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Subcategoria</label>
-              <select
-                value={subCategory}
-                onChange={e => setSubCategory(e.target.value)}
-                disabled={!category}
-                className="w-full rounded-xl border-none bg-gray-50 py-3 px-4 text-sm focus:ring-2 focus:ring-rose-500/20 disabled:opacity-50"
-              >
-                <option value="">Nenhuma</option>
-                {relevantSubCategories.map(s => (
-                  <option key={s.id} value={s.name}>{s.name}</option>
-                ))}
-              </select>
+              {showInlineAddSubCategory ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Nome da subcategoria..."
+                    value={newSubCategoryName}
+                    onChange={e => setNewSubCategoryName(e.target.value)}
+                    onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleInlineAddSubCategory(); } }}
+                    className="flex-1 min-w-0 rounded-xl border-none bg-gray-50 py-3 px-3 text-sm focus:ring-2 focus:ring-rose-500/20"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handleInlineAddSubCategory}
+                    disabled={!newSubCategoryName.trim()}
+                    className="px-3 shrink-0 bg-rose-500 text-white rounded-xl text-xs font-bold hover:bg-rose-600 transition-colors disabled:opacity-50"
+                  >
+                    OK
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowInlineAddSubCategory(false);
+                      setNewSubCategoryName("");
+                      setSubCategory("");
+                    }}
+                    className="px-2 shrink-0 bg-gray-100 text-gray-500 rounded-xl text-xs font-bold hover:bg-gray-200 transition-colors"
+                  >
+                    X
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={subCategory}
+                  onChange={e => {
+                    if (e.target.value === "ADD_NEW_SUB") {
+                      setShowInlineAddSubCategory(true);
+                    } else {
+                      setSubCategory(e.target.value);
+                    }
+                  }}
+                  disabled={!category}
+                  className="w-full rounded-xl border-none bg-gray-50 py-3 px-4 text-sm focus:ring-2 focus:ring-rose-500/20 disabled:opacity-50"
+                >
+                  <option value="">Nenhuma</option>
+                  {relevantSubCategories.map(s => (
+                    <option key={s.id} value={s.name}>{s.name}</option>
+                  ))}
+                  {subCategory && !relevantSubCategories.some(s => s.name === subCategory) && (
+                    <option value={subCategory}>📂 {subCategory}</option>
+                  )}
+                  <option value="ADD_NEW_SUB" className="text-rose-600 font-bold font-black">+ Nova Subcategoria...</option>
+                </select>
+              )}
             </div>
             <div className="space-y-1">
               <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Data da Compra</label>
@@ -1032,12 +1146,12 @@ function ExpenseDetails({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-primary-dark/60 backdrop-blur-md px-4 pb-8" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-white/60 backdrop-blur-md px-4 pb-8">
       <motion.div 
         initial={{ y: "100%" }} 
         animate={{ y: 0 }} 
         exit={{ y: "100%" }} 
-        className="w-full max-w-lg rounded-[48px] bg-white p-8 shadow-2xl overflow-hidden relative" 
+        className="w-full max-w-lg rounded-[48px] bg-white p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden relative" 
         onClick={e => e.stopPropagation()}
       >
         <div className="absolute top-0 left-0 right-0 h-32 bg-rose-500 opacity-10" />
@@ -1053,7 +1167,7 @@ function ExpenseDetails({
                 <emotion.icon size={32} strokeWidth={2.5} />
               </div>
               <div>
-                <h3 className="text-2xl font-black text-primary-dark tracking-tighter">
+                <h3 className="text-2xl font-black text-slate-900 tracking-tighter">
                   {t.establishment || t.category}
                 </h3>
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{t.category}</p>
@@ -1065,13 +1179,13 @@ function ExpenseDetails({
           </div>
 
           <div className="text-center mb-10">
-            <div className="text-5xl font-black tracking-tighter mb-1 text-primary-dark">
+            <div className="text-5xl font-black tracking-tighter mb-1 text-slate-900">
               -{formatCurrency(t.value)}
             </div>
             <div className="flex items-center justify-center gap-2 text-gray-400">
               <Calendar size={14} />
               <span className="text-xs font-bold uppercase tracking-widest">
-                {new Date(t.date).toLocaleDateString("pt-BR", { day: '2-digit', month: 'long', year: 'numeric' })}
+                {formatDate(t.date)}
               </span>
             </div>
           </div>
@@ -1082,7 +1196,7 @@ function ExpenseDetails({
                 {t.cardId ? <CreditCard size={14} /> : <Wallet size={14} />}
                 <span className="text-[9px] font-black uppercase tracking-widest">{t.cardId ? "Cartão" : "Conta"}</span>
               </div>
-              <div className="text-xs font-black text-primary-dark">{card?.name || account?.name || "Não informado"}</div>
+              <div className="text-xs font-black text-slate-900">{card?.name || account?.name || "Não informado"}</div>
             </div>
             <div className="p-4 rounded-3xl bg-gray-50 border border-gray-100">
               <div className="flex items-center gap-2 text-gray-400 mb-2">
@@ -1091,7 +1205,7 @@ function ExpenseDetails({
               </div>
               <div className="flex items-center gap-2">
                 <emotion.icon size={14} className={emotion.color} />
-                <span className="text-xs font-black text-primary-dark">{emotion.label}</span>
+                <span className="text-xs font-black text-slate-900">{emotion.label}</span>
               </div>
             </div>
           </div>
@@ -1102,14 +1216,14 @@ function ExpenseDetails({
                 <Filter size={14} />
                 <span className="text-[9px] font-black uppercase tracking-widest">Categoria</span>
               </div>
-              <div className="text-xs font-black text-primary-dark">{t.category}</div>
+              <div className="text-xs font-black text-slate-900">{t.category}</div>
             </div>
             <div className="p-4 rounded-3xl bg-gray-50 border border-gray-100">
               <div className="flex items-center gap-2 text-gray-400 mb-2">
                 <ChevronDown size={14} />
                 <span className="text-[9px] font-black uppercase tracking-widest">Subcategoria</span>
               </div>
-              <div className="text-xs font-black text-primary-dark">{t.subCategory || "Nenhuma"}</div>
+              <div className="text-xs font-black text-slate-900">{t.subCategory || "Nenhuma"}</div>
             </div>
           </div>
 
@@ -1145,7 +1259,7 @@ function ExpenseDetails({
               <Edit2 size={20} />
               <span className="text-[9px] font-black uppercase tracking-widest">Editar</span>
             </button>
-            <button onClick={onClose} className="flex flex-col items-center justify-center gap-2 p-4 rounded-3xl bg-primary-dark text-white active:scale-95 transition-transform shadow-lg shadow-primary-dark/20">
+            <button onClick={onClose} className="flex flex-col items-center justify-center gap-2 p-4 rounded-3xl bg-white text-slate-900 active:scale-95 transition-transform shadow-lg shadow-primary-dark/20">
               <ArrowRight size={20} />
               <span className="text-[9px] font-black uppercase tracking-widest">Fechar</span>
             </button>

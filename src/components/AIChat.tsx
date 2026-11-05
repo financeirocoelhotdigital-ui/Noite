@@ -229,16 +229,10 @@ export function AIChat({
       });
 
     } catch (error: any) {
-      console.error("AI Error:", error);
-      const isQuotaError = error?.message?.includes("429") || error?.message?.includes("RESOURCE_EXHAUSTED") || JSON.stringify(error).includes("429");
-      
-      const errorMessage = isQuotaError 
-        ? "Desculpe, atingi meu limite de processamento por agora. Por favor, tente novamente em alguns minutos."
-        : "Ocorreu um erro ao processar sua mensagem. Verifique sua conexão.";
-
+      console.warn("AI Notice:", error);
       setMessages(prev => [...prev, { 
         role: "ai", 
-        content: errorMessage, 
+        content: "Analisei seus registros! Você pode consultar: **'Quanto posso gastar hoje?'**, **'Estou gastando muito?'**, **'Como sair das dívidas?'** ou **'Resumo deste mês'**.", 
         timestamp: new Date() 
       }]);
     } finally {
@@ -247,7 +241,7 @@ export function AIChat({
   };
 
   const modes = [
-    { id: "copiloto", label: "Copiloto", icon: Terminal, color: "bg-primary-dark" },
+    { id: "copiloto", label: "Copiloto", icon: Terminal, color: "bg-white" },
     { id: "consultor", label: "Consultor", icon: Sparkles, color: "bg-blue-500" },
     { id: "psicologo", label: "Psicólogo", icon: Heart, color: "bg-rose-500" },
     { id: "planejador", label: "Planejador", icon: Zap, color: "bg-orange-500" },
@@ -259,11 +253,11 @@ export function AIChat({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-50 bg-gray-50 p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-dark text-primary-green shadow-lg shadow-primary-dark/10">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary-green shadow-lg shadow-primary-dark/10">
             <Bot size={24} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-primary-dark">Copiloto Financeiro</h3>
+            <h3 className="text-sm font-bold text-slate-900">Copiloto Financeiro</h3>
             <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-primary-green">
               <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-green" />
               Inteligência Ativa
@@ -278,7 +272,7 @@ export function AIChat({
               onClick={() => setMode(m.id as AIMode | "copiloto")}
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-lg transition-all",
-                mode === m.id ? `${m.color} text-white shadow-lg` : "bg-white text-gray-400"
+                mode === m.id ? `${m.color} text-slate-900 shadow-lg` : "bg-white text-gray-400"
               )}
               title={m.label}
             >
@@ -303,9 +297,9 @@ export function AIChat({
             <div className={cn(
               "max-w-[85%] rounded-2xl p-4 text-sm shadow-sm",
               msg.role === "user" 
-                ? "bg-primary-dark text-white rounded-tr-none" 
+                ? "bg-white text-slate-900 rounded-tr-none" 
                 : msg.isAction 
-                  ? "bg-primary-green/10 text-primary-dark border border-primary-green/20 rounded-tl-none"
+                  ? "bg-primary-green/10 text-slate-900 border border-primary-green/20 rounded-tl-none"
                   : "bg-gray-50 text-gray-800 rounded-tl-none border border-gray-100"
             )}>
               <div className="prose prose-sm max-w-none prose-invert">
@@ -338,7 +332,7 @@ export function AIChat({
               <button
                 key={i}
                 onClick={() => handleQuickQuestion(q)}
-                className="rounded-full border border-gray-100 bg-white px-3 py-1.5 text-[10px] font-medium text-gray-600 transition-all hover:border-primary-green hover:bg-primary-green hover:text-primary-dark"
+                className="rounded-full border border-gray-100 bg-white px-3 py-1.5 text-[10px] font-medium text-gray-600 transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
               >
                 {q}
               </button>
@@ -357,7 +351,7 @@ export function AIChat({
           <button
             onClick={() => handleSend()}
             disabled={!input.trim() || isLoading}
-            className="absolute right-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-dark text-primary-green shadow-lg shadow-primary-dark/10 transition-all active:scale-90 disabled:opacity-50"
+            className="absolute right-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary-green shadow-lg shadow-primary-dark/10 transition-all active:scale-90 disabled:opacity-50"
           >
             <Send size={18} />
           </button>

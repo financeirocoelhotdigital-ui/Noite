@@ -1,8 +1,8 @@
 export type TransactionType = "income" | "expense" | "transfer";
 export type Emotion = "feliz" | "neutro" | "triste" | "ansioso" | "irritado" | "empolgado" | "estressado" | "racional" | "culpado" | "inseguro" | "motivado" | "impulsivo";
-export type AccountType = "banco" | "carteira" | "digital" | "investimento";
-export type DebtStatus = "ativa" | "quitada" | "atrasada";
-export type DebtPriority = "baixa" | "media" | "alta";
+export type AccountType = "banco" | "carteira" | "digital" | "investimento" | "corrente" | "poupanca" | "dinheiro" | "outro";
+export type DebtStatus = "ativa" | "quitada" | "atrasada" | "em_dia" | "proxima_vencimento" | "vencida" | "em_negociacao" | "suspensa";
+export type DebtPriority = "baixa" | "media" | "alta" | "urgente";
 export type DebtUrgency = "baixa" | "moderada" | "alta" | "critica";
 export type InstallmentStatus = "pendente" | "paga" | "atrasada";
 export type DebtType = "parcelada" | "unica";
@@ -15,6 +15,18 @@ export type ReceivableRisk = "baixo" | "medio" | "alto" | "critico";
 export type CollectionPriority = "cobrar_agora" | "cobrar_em_breve" | "pode_aguardar";
 export type ReliabilityLevel = "alta" | "media" | "baixa" | "critica";
 
+export interface FinancialProfile {
+  situation: string; // "clt" | "public" | "autonomous" | "business" | "mei" | "liberal" | "freelancer" | "retired" | "pensioner" | "student" | "unemployed" | "transition" | "other"
+  mainIncome: number;
+  otherIncome: number;
+  hasReserve: boolean;
+  reserveAmount?: number;
+  dependentsCount: number;
+  mainGoal: string;
+  incomeStability: "baixa" | "media" | "alta";
+  activityArea: string;
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -25,6 +37,7 @@ export interface UserProfile {
   onboardingData?: OnboardingData;
   settings?: UserSettings;
   financialScore?: number;
+  financialProfile?: FinancialProfile;
 }
 
 export interface UserSettings {
@@ -103,6 +116,8 @@ export interface Transaction {
   frequency?: "mensal" | "semanal" | "anual";
   installment?: boolean;
   totalInstallments?: number;
+  linkedDebtId?: string;
+  linkedInstallmentId?: string;
   currentInstallment?: number;
   installmentGroupId?: string; // To link installments of the same purchase
   billingMonth?: number; // 0-11
@@ -164,6 +179,7 @@ export interface Account {
   balanceThreshold?: number;
   createdAt: string;
   lastReconciliation?: string;
+  notes?: string;
 }
 
 export interface Card {
@@ -218,6 +234,11 @@ export interface Goal {
   inflationRate?: number;
   category?: "reserva" | "viagem" | "bem" | "educacao" | "outros";
   history?: GoalContribution[];
+  notified50?: boolean;
+  notified80?: boolean;
+  notified100?: boolean;
+  notifiedNearDeadline?: boolean;
+  notifiedOverdue?: boolean;
 }
 
 export interface GoalContribution {
@@ -234,7 +255,7 @@ export interface DebtHistory {
   userId: string;
   debtId: string;
   installmentId?: string;
-  action: "created" | "paid" | "overdue" | "interest_accrued" | "penalty_applied" | "edited" | "deleted";
+  action: "created" | "paid" | "overdue" | "interest_accrued" | "penalty_applied" | "edited" | "deleted" | "renegotiated";
   value?: number;
   date: string;
   description: string;
@@ -284,6 +305,12 @@ export interface Debt {
   strategyReason?: string;
   riskLevel?: "baixo" | "medio" | "alto" | "critico";
   riskReason?: string;
+  category?: string;
+  fees?: number;
+  frequency?: "mensal" | "quinzenal" | "semanal" | "anual";
+  accountId?: string;
+  notes?: string;
+  tags?: string[];
 }
 
 export interface Installment {
@@ -301,6 +328,7 @@ export interface Installment {
   paymentDate?: string;
   transactionId?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export type FamilyMemberType = "usuario" | "dependente" | "parceiro" | "outro";
@@ -407,6 +435,8 @@ export interface Subscription {
   category: string;
   nextBilling: string;
   active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type WealthAssetType = "terreno" | "imovel" | "veiculo" | "item" | "outro";
@@ -493,7 +523,7 @@ export interface WealthItem {
   createdAt: string;
 }
 
-export type InvestmentType = "cdb" | "poupanca" | "acoes" | "cripto" | "fundo" | "tesouro" | "lci" | "lca" | "outro";
+export type InvestmentType = "cdb" | "poupanca" | "acoes" | "cripto" | "fundo" | "tesouro" | "lci" | "lca" | "bitcoin" | "ethereum" | "tether" | "bnb" | "solana" | "xrp" | "usdc" | "cardano" | "avalanche" | "dogecoin" | "outro";
 
 export interface Investment {
   id: string;
@@ -892,3 +922,38 @@ export interface ScoreHistory {
   date: string;
   reason?: string;
 }
+
+export interface AdminCliente {
+  uid: string;
+  id?: string;
+  nome: string;
+  email: string;
+  senha?: string;
+  ativo: boolean;
+  createdAt: string;
+  observacoes?: string;
+  telefone?: string;
+  plano?: "mensal" | "anual" | "vitalicio" | "trial" | "custom" | string;
+  vencimento?: string;
+  ultimoAcesso?: string;
+}
+
+export interface AdminAnnouncement {
+  id: string;
+  titulo: string;
+  conteudo: string;
+  tipo: "info" | "alerta" | "sucesso" | "novidade";
+  ativo: boolean;
+  createdAt: string;
+  exibirAte?: string;
+}
+
+export interface AdminSystemSettings {
+  modoManutencao: boolean;
+  mensagemManutencao?: string;
+  mensagemBoasVindasWhatsApp?: string;
+  suporteWhatsApp?: string;
+  suporteEmail?: string;
+  permitirCadastros?: boolean;
+}
+

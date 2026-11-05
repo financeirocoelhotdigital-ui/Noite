@@ -20,9 +20,9 @@ export function IRSim({ transactions, family }: { transactions: Transaction[], f
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold tracking-tight text-primary-dark">Imposto de Renda</h2>
+      <h2 className="text-2xl font-bold tracking-tight text-slate-900">Imposto de Renda</h2>
       
-      <div className="rounded-4xl bg-primary-dark p-6 text-white premium-shadow">
+      <div className="rounded-4xl bg-white p-6 text-slate-900 premium-shadow">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest opacity-60">
           <Calculator size={14} /> Estimativa de Imposto Anual
         </div>
@@ -38,20 +38,20 @@ export function IRSim({ transactions, family }: { transactions: Transaction[], f
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">Renda Tributável (Anual)</span>
-              <span className="font-bold text-primary-dark">{formatCurrency(annualIncome)}</span>
+              <span className="font-bold text-slate-900">{formatCurrency(annualIncome)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">Deduções Estimadas</span>
               <span className="font-bold text-primary-green">-{formatCurrency(annualDeductible)}</span>
             </div>
             <div className="border-t border-gray-50 pt-3 flex justify-between text-sm">
-              <span className="text-primary-dark font-bold">Base de Cálculo</span>
-              <span className="font-bold text-primary-dark">{formatCurrency(taxableBase)}</span>
+              <span className="text-slate-900 font-bold">Base de Cálculo</span>
+              <span className="font-bold text-slate-900">{formatCurrency(taxableBase)}</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-4xl bg-primary-green/10 p-5 text-primary-dark border border-primary-green/20">
+        <div className="rounded-4xl bg-primary-green/10 p-5 text-slate-900 border border-primary-green/20">
           <div className="flex items-center gap-2 font-bold text-sm mb-2">
             <ShieldCheck size={18} className="text-primary-green" /> Dicas de Otimização
           </div>

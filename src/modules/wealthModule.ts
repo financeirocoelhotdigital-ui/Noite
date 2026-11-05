@@ -1,4 +1,4 @@
-import { db, handleFirestoreError, OperationType } from "../lib/firebase";
+import { db, auth, handleFirestoreError, OperationType } from "../lib/firebase";
 import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, where, orderBy } from "firebase/firestore";
 import { WealthItem, WealthEvolution, WealthEvolutionType, WealthAssetType, Transaction } from "../types";
 import { cleanData } from "../lib/utils";
@@ -8,33 +8,43 @@ import { insightsModule } from "./insightsModule";
 export const wealthModule = {
   async addWealthItem(item: Omit<WealthItem, "id">) {
     try {
-      const totalAppreciation = item.value - item.purchaseValue;
-      const percentageAppreciation = item.purchaseValue > 0 ? (totalAppreciation / item.purchaseValue) * 100 : 0;
+      const val = Number(item.value) || 0;
+      const purchaseVal = Number(item.purchaseValue) || 0;
+      const totalAppreciation = val - purchaseVal;
+      const percentageAppreciation = purchaseVal > 0 ? (totalAppreciation / purchaseVal) * 100 : 0;
 
       const docRef = await addDoc(collection(db, "wealth"), cleanData({
         ...item,
-        status: "ativo",
-        totalInvested: item.purchaseValue,
+        value: val,
+        purchaseValue: purchaseVal,
+        status: item.status || "ativo",
+        totalInvested: purchaseVal,
         totalAppreciation,
         percentageAppreciation,
-        createdAt: new Date().toISOString(),
+        createdAt: item.createdAt || new Date().toISOString(),
         lastUpdate: new Date().toISOString()
       }));
 
       // Create initial evolution record
-      await addDoc(collection(db, "wealth_evolutions"), cleanData({
-        wealthItemId: docRef.id,
-        userId: item.userId,
-        type: "ajuste",
-        value: item.purchaseValue,
-        description: "Aquisição inicial",
-        date: item.purchaseDate,
-        createdAt: new Date().toISOString()
-      }));
+      try {
+        await addDoc(collection(db, "wealth_evolutions"), cleanData({
+          wealthItemId: docRef.id,
+          userId: item.userId,
+          type: "ajuste",
+          value: purchaseVal,
+          description: "Aquisição inicial",
+          date: item.purchaseDate || new Date().toISOString(),
+          createdAt: new Date().toISOString()
+        }));
+      } catch (evoErr) {
+        console.warn("Notice: Non-critical failure saving initial evolution to Firestore:", evoErr);
+      }
 
       return docRef.id;
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, "wealth");
+      if (auth.currentUser) {
+        handleFirestoreError(error, OperationType.CREATE, "wealth");
+      }
       throw error;
     }
   },
@@ -44,7 +54,9 @@ export const wealthModule = {
       const docRef = doc(db, "wealth", id);
       await updateDoc(docRef, cleanData(item));
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `wealth/${id}`);
+      if (auth.currentUser) {
+        handleFirestoreError(error, OperationType.UPDATE, `wealth/${id}`);
+      }
       throw error;
     }
   },
@@ -54,13 +66,15 @@ export const wealthModule = {
       const q = query(
         collection(db, "wealth_evolutions"),
         where("userId", "==", userId),
-        where("wealthItemId", "==", wealthItemId),
-        orderBy("date", "desc")
+        where("wealthItemId", "==", wealthItemId)
       );
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WealthEvolution));
+      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WealthEvolution));
+      return items.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, "wealth_evolutions");
+      if (auth.currentUser) {
+        handleFirestoreError(error, OperationType.GET, "wealth_evolutions");
+      }
       throw error;
     }
   },
@@ -69,13 +83,15 @@ export const wealthModule = {
     try {
       const q = query(
         collection(db, "wealth_evolutions"),
-        where("userId", "==", userId),
-        orderBy("date", "desc")
+        where("userId", "==", userId)
       );
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WealthEvolution));
+      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WealthEvolution));
+      return items.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, "wealth_evolutions");
+      if (auth.currentUser) {
+        handleFirestoreError(error, OperationType.GET, "wealth_evolutions");
+      }
       throw error;
     }
   },
@@ -219,7 +235,7 @@ export const wealthModule = {
     saleDate: string, 
     accountId: string, 
     notes?: string 
-  }, currentItem: WealthItem) {
+  }, currentItem: WealthItem, skipTransaction: boolean = false) {
     try {
       const totalInvested = currentItem.totalInvested || currentItem.purchaseValue;
       const profit = saleData.saleValue - totalInvested;
@@ -246,19 +262,21 @@ export const wealthModule = {
         createdAt: new Date().toISOString()
       }));
 
-      // Create income transaction
-      await transacoes.registrarTransacao({
-        userId: currentItem.userId,
-        type: "income",
-        value: saleData.saleValue,
-        title: `Venda de Patrimônio: ${currentItem.name}`,
-        description: `Venda concluída em ${saleData.saleDate}`,
-        category: "Patrimônio",
-        date: saleData.saleDate,
-        accountId: saleData.accountId,
-        emotion: "feliz",
-        createdAt: new Date().toISOString()
-      });
+      // Create income transaction if not already registered
+      if (!skipTransaction && saleData.saleValue > 0) {
+        await transacoes.registrarTransacao({
+          userId: currentItem.userId,
+          type: "income",
+          value: saleData.saleValue,
+          title: `Venda de Patrimônio: ${currentItem.name}`,
+          description: `Venda concluída em ${saleData.saleDate}. ${saleData.notes || ""}`.trim(),
+          category: "Patrimônio",
+          date: saleData.saleDate,
+          accountId: saleData.accountId || undefined,
+          emotion: "feliz",
+          createdAt: new Date().toISOString()
+        });
+      }
 
       // Generate insight
       await insightsModule.saveInsights(currentItem.userId, [{
@@ -281,11 +299,14 @@ export const wealthModule = {
 
   async deleteWealthItem(id: string) {
     try {
+      const uid = auth.currentUser?.uid;
       const docRef = doc(db, "wealth", id);
       await deleteDoc(docRef);
       
       // Delete evolutions
-      const q = query(collection(db, "wealth_evolutions"), where("wealthItemId", "==", id));
+      const q = uid
+        ? query(collection(db, "wealth_evolutions"), where("userId", "==", uid), where("wealthItemId", "==", id))
+        : query(collection(db, "wealth_evolutions"), where("wealthItemId", "==", id));
       const snapshot = await getDocs(q);
       const deletePromises = snapshot.docs.map(d => deleteDoc(d.ref));
       await Promise.all(deletePromises);

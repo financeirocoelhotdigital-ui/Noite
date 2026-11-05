@@ -63,21 +63,21 @@ export function TransactionHistoryModal({ transactionId, onClose }: TransactionH
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-sm px-4 pb-8" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-sm px-4 pb-8">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-[40px] bg-white p-6 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-lg rounded-[40px] bg-white p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col max-h-[80vh]"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary-lime text-primary-dark flex items-center justify-center shadow-lg shadow-primary-lime/20">
+            <div className="h-10 w-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <History size={20} />
             </div>
             <div>
-              <h3 className="text-lg font-black text-primary-dark uppercase tracking-tighter italic">Histórico de Alterações</h3>
+              <h3 className="text-lg font-black text-slate-900 uppercase tracking-tighter italic">Histórico de Alterações</h3>
               <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Rastreabilidade da Transação</p>
             </div>
           </div>
@@ -114,7 +114,7 @@ export function TransactionHistoryModal({ transactionId, onClose }: TransactionH
 
                 <div className="bg-gray-50/50 rounded-2xl p-4 border border-gray-100">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-primary-dark uppercase tracking-tight">
+                    <span className="text-xs font-black text-slate-900 uppercase tracking-tight">
                       {getActionLabel(item.action)}
                     </span>
                     <span className="text-[10px] font-bold text-gray-400">
@@ -172,7 +172,7 @@ export function TransactionHistoryModal({ transactionId, onClose }: TransactionH
 
         <button
           onClick={onClose}
-          className="w-full mt-6 py-4 rounded-2xl bg-primary-lime text-primary-dark font-black uppercase tracking-widest text-xs active:scale-95 transition-transform shadow-lg shadow-primary-lime/20"
+          className="w-full mt-6 py-4 rounded-2xl bg-emerald-500 text-white font-black uppercase tracking-widest text-xs active:scale-95 transition-transform shadow-lg shadow-emerald-500/20"
         >
           Entendido
         </button>

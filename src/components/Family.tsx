@@ -70,7 +70,7 @@ const Family: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-primary-dark">Gestão Familiar</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Gestão Familiar</h1>
           <p className="text-sm text-gray-500">Controle de dependência, rendas e metas coletivas</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -79,7 +79,7 @@ const Family: React.FC = () => {
               onClick={() => setActiveTab("dependency")}
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold transition-all",
-                activeTab === "dependency" ? "bg-white text-primary-dark shadow-sm" : "text-gray-500 hover:text-gray-700"
+                activeTab === "dependency" ? "bg-white text-slate-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
               )}
             >
               Dependência
@@ -88,7 +88,7 @@ const Family: React.FC = () => {
               onClick={() => setActiveTab("finances")}
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold transition-all",
-                activeTab === "finances" ? "bg-white text-primary-dark shadow-sm" : "text-gray-500 hover:text-gray-700"
+                activeTab === "finances" ? "bg-white text-slate-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
               )}
             >
               Rendas
@@ -97,7 +97,7 @@ const Family: React.FC = () => {
               onClick={() => setActiveTab("goals")}
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold transition-all",
-                activeTab === "goals" ? "bg-white text-primary-dark shadow-sm" : "text-gray-500 hover:text-gray-700"
+                activeTab === "goals" ? "bg-white text-slate-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
               )}
             >
               Metas
@@ -106,14 +106,14 @@ const Family: React.FC = () => {
           <div className="flex gap-2">
             <button 
               onClick={() => setShowSimulation(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-dark text-white rounded-xl font-bold hover:bg-primary-dark/90 transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2 bg-white text-slate-900 border border-gray-200 rounded-xl font-bold hover:bg-gray-50 transition-all active:scale-95"
             >
               <Zap size={18} />
               <span className="hidden sm:inline">Simular</span>
             </button>
             <button 
               onClick={() => setIsAdding(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-green text-primary-dark rounded-xl font-bold shadow-lg shadow-primary-green/20 hover:bg-primary-green/90 transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/20 hover:bg-emerald-700 transition-all active:scale-95"
             >
               <UserPlus size={18} />
               <span className="hidden sm:inline">Novo Membro</span>
@@ -139,12 +139,12 @@ const Family: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Dependentes</p>
-                <h4 className="text-2xl font-black text-primary-dark">{analysis?.totalDependents || 0}</h4>
+                <h4 className="text-2xl font-black text-slate-900">{analysis?.totalDependents || 0}</h4>
                 <p className="text-[10px] text-gray-500 mt-1">Pessoas que dependem de você</p>
               </div>
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Custo Mensal</p>
-                <h4 className="text-2xl font-black text-primary-dark">{formatCurrency(analysis?.totalDependentCost || 0)}</h4>
+                <h4 className="text-2xl font-black text-slate-900">{formatCurrency(analysis?.totalDependentCost || 0)}</h4>
                 <p className="text-[10px] text-gray-500 mt-1">Impacto direto no seu caixa</p>
               </div>
               <div className={cn(
@@ -164,18 +164,18 @@ const Family: React.FC = () => {
 
             {/* IA Insights */}
             {analysis && (
-              <div className="bg-primary-dark rounded-4xl p-8 text-white relative overflow-hidden">
+              <div className="bg-white rounded-4xl p-8 text-slate-900 relative overflow-hidden">
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary-lime flex items-center justify-center text-primary-dark">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white">
                       <Brain size={20} />
                     </div>
                     <div>
                       <h3 className="text-lg font-bold">Análise do Copiloto</h3>
-                      <p className="text-[10px] font-bold text-primary-lime uppercase tracking-widest">Inteligência Familiar</p>
+                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Inteligência Familiar</p>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-300 leading-relaxed italic">
+                  <p className="text-sm text-gray-600 leading-relaxed italic">
                     {isAnalyzing ? "Analisando dependência financeira..." : aiInsights || "Adicione membros para uma análise completa."}
                   </p>
                   {analysis.userOverload && (
@@ -185,12 +185,12 @@ const Family: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <div className="absolute -right-12 -top-12 w-48 h-48 bg-primary-lime/10 rounded-full blur-3xl"></div>
+                <div className="absolute -right-12 -top-12 w-48 h-48 bg-emerald-50 rounded-full blur-3xl"></div>
               </div>
             )}
 
             <div className="space-y-4">
-              <h3 className="text-lg font-bold text-primary-dark px-2">Membros e Dependência</h3>
+              <h3 className="text-lg font-bold text-slate-900 px-2">Membros e Dependência</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {family.map((member) => {
                   const dependency = (member.monthlyExpenses || 0) - member.income;
@@ -205,15 +205,15 @@ const Family: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className={cn(
-                            "w-12 h-12 rounded-2xl flex items-center justify-center text-primary-dark font-bold text-xl",
-                            member.type === "usuario" ? "bg-primary-lime" : "bg-gray-100"
+                            "w-12 h-12 rounded-2xl flex items-center justify-center text-slate-900 font-bold text-xl",
+                            member.type === "usuario" ? "bg-emerald-500" : "bg-gray-100"
                           )}>
                             {member.name.charAt(0)}
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <h4 className="font-bold text-primary-dark">{member.name}</h4>
-                              {member.type === "usuario" && <span className="px-2 py-0.5 rounded-full bg-primary-dark text-white text-[8px] font-bold uppercase">Você</span>}
+                              <h4 className="font-bold text-slate-900">{member.name}</h4>
+                              {member.type === "usuario" && <span className="px-2 py-0.5 rounded-full bg-white text-slate-900 text-[8px] font-bold uppercase">Você</span>}
                             </div>
                             <p className="text-xs text-gray-500">{member.relationship}</p>
                           </div>
@@ -241,11 +241,11 @@ const Family: React.FC = () => {
                       <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50">
                         <div>
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Renda</p>
-                          <p className="text-sm font-bold text-gray-900">{formatCurrency(member.income)}</p>
+                          <p className="text-sm font-bold text-slate-900">{formatCurrency(member.income)}</p>
                         </div>
                         <div>
                           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Gastos</p>
-                          <p className="text-sm font-bold text-gray-900">{formatCurrency(member.monthlyExpenses || 0)}</p>
+                          <p className="text-sm font-bold text-slate-900">{formatCurrency(member.monthlyExpenses || 0)}</p>
                         </div>
                       </div>
 
@@ -278,7 +278,7 @@ const Family: React.FC = () => {
           <div className="space-y-6">
             {/* Gráfico de Distribuição (Simulado com Barras) */}
             <div className="bg-white rounded-4xl p-6 border border-gray-100 premium-shadow">
-              <h3 className="text-sm font-bold text-primary-dark mb-6 flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
                 <TrendingUp size={16} className="text-primary-green" />
                 Distribuição de Gastos
               </h3>
@@ -291,7 +291,7 @@ const Family: React.FC = () => {
                     <div key={member.id} className="space-y-2">
                       <div className="flex justify-between text-xs">
                         <span className="text-gray-500 font-medium">{member.name}</span>
-                        <span className="font-bold text-primary-dark">{percentage.toFixed(0)}%</span>
+                        <span className="font-bold text-slate-900">{percentage.toFixed(0)}%</span>
                       </div>
                       <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                         <motion.div 
@@ -299,7 +299,7 @@ const Family: React.FC = () => {
                           animate={{ width: `${percentage}%` }}
                           className={cn(
                             "h-full rounded-full",
-                            member.type === "usuario" ? "bg-primary-dark" : "bg-primary-green"
+                            member.type === "usuario" ? "bg-white" : "bg-primary-green"
                           )}
                         />
                       </div>
@@ -337,7 +337,7 @@ const Family: React.FC = () => {
               </div>
             )}
 
-            <div className="bg-primary-dark rounded-4xl p-6 text-white">
+            <div className="bg-white rounded-4xl p-6 text-slate-900">
               <h3 className="text-sm font-bold mb-4">Visão Consolidada</h3>
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
@@ -349,8 +349,8 @@ const Family: React.FC = () => {
                   <span className="text-sm font-bold">{formatCurrency(totalFamilyExpenses)}</span>
                 </div>
                 <div className="pt-4 border-t border-gray-800 flex justify-between items-center">
-                  <span className="text-xs font-bold text-primary-lime">Saldo Familiar</span>
-                  <span className="text-lg font-black text-primary-lime">{formatCurrency(totalFamilyIncome - totalFamilyExpenses)}</span>
+                  <span className="text-xs font-bold text-emerald-600">Saldo Familiar</span>
+                  <span className="text-lg font-black text-emerald-600">{formatCurrency(totalFamilyIncome - totalFamilyExpenses)}</span>
                 </div>
               </div>
             </div>
@@ -365,12 +365,12 @@ const Family: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Renda Total Familiar</p>
-                <h4 className="text-2xl font-black text-primary-dark">{formatCurrency(financialAnalysis?.totalIncome || 0)}</h4>
+                <h4 className="text-2xl font-black text-slate-900">{formatCurrency(financialAnalysis?.totalIncome || 0)}</h4>
                 <p className="text-[10px] text-gray-500 mt-1">Soma de todas as fontes</p>
               </div>
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Contribuição Média</p>
-                <h4 className="text-2xl font-black text-primary-dark">
+                <h4 className="text-2xl font-black text-slate-900">
                   {family.length > 0 ? (100 / family.length).toFixed(0) : 0}%
                 </h4>
                 <p className="text-[10px] text-gray-500 mt-1">Por membro da família</p>
@@ -388,10 +388,10 @@ const Family: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-white rounded-3xl p-6 border border-gray-100 premium-shadow">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-primary-lime flex items-center justify-center text-primary-dark">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
                     <Sparkles size={16} />
                   </div>
-                  <h3 className="text-sm font-bold text-primary-dark">Sugestões de IA</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Sugestões de IA</h3>
                 </div>
                 <p className="text-xs text-gray-600 leading-relaxed italic">
                   {isAnalyzing ? "Gerando sugestões..." : financeInsights?.aiSuggestions || "Adicione rendas para análise."}
@@ -399,10 +399,10 @@ const Family: React.FC = () => {
               </div>
               <div className="bg-white rounded-3xl p-6 border border-gray-100 premium-shadow">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-primary-dark flex items-center justify-center text-white">
+                  <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-900">
                     <PieChart size={16} />
                   </div>
-                  <h3 className="text-sm font-bold text-primary-dark">Análise de Equilíbrio</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Análise de Equilíbrio</h3>
                 </div>
                 <p className="text-xs text-gray-600 leading-relaxed italic">
                   {isAnalyzing ? "Analisando equilíbrio..." : financeInsights?.balanceAnalysis || "Adicione membros e rendas."}
@@ -413,7 +413,7 @@ const Family: React.FC = () => {
             {/* Lista de Rendas */}
             <div className="space-y-4">
               <div className="flex items-center justify-between px-2">
-                <h3 className="text-lg font-bold text-primary-dark">Fontes de Renda</h3>
+                <h3 className="text-lg font-bold text-slate-900">Fontes de Renda</h3>
                 <button 
                   onClick={() => setIsAddingIncome(true)}
                   className="text-xs font-bold text-primary-green flex items-center gap-1 hover:underline"
@@ -442,14 +442,14 @@ const Family: React.FC = () => {
                               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-[10px] font-bold">
                                 {member?.name.charAt(0)}
                               </div>
-                              <span className="font-medium text-primary-dark">{member?.name || "Desconhecido"}</span>
+                              <span className="font-medium text-slate-900">{member?.name || "Desconhecido"}</span>
                             </div>
                           </td>
                           <td className="px-6 py-4">
                             <span className="capitalize text-gray-500">{income.type}</span>
                           </td>
                           <td className="px-6 py-4">
-                            <span className="font-bold text-primary-dark">{formatCurrency(income.value)}</span>
+                            <span className="font-bold text-slate-900">{formatCurrency(income.value)}</span>
                           </td>
                           <td className="px-6 py-4 text-gray-500">
                             {new Date(income.receiveDate).toLocaleDateString()}
@@ -478,22 +478,22 @@ const Family: React.FC = () => {
           <div className="space-y-6">
             {/* Distribuição de Renda */}
             <div className="bg-white rounded-4xl p-6 border border-gray-100 premium-shadow">
-              <h3 className="text-sm font-bold text-primary-dark mb-6 flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
                 <PieChart size={16} className="text-primary-green" />
                 Distribuição Recomendada
               </h3>
               <div className="space-y-6">
                 {[
-                  { label: "Despesas", key: "expenses", color: "bg-primary-dark" },
+                  { label: "Despesas", key: "expenses", color: "bg-white" },
                   { label: "Estilo de Vida", key: "lifestyle", color: "bg-primary-green" },
-                  { label: "Metas", key: "goals", color: "bg-primary-lime" },
+                  { label: "Metas", key: "goals", color: "bg-emerald-500" },
                   { label: "Reserva", key: "reserve", color: "bg-gray-300" }
                 ].map(item => (
                   <div key={item.key} className="space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-gray-500 font-medium">{item.label}</span>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-primary-dark">
+                        <span className="font-bold text-slate-900">
                           {financialAnalysis?.distribution[item.key as keyof FamilyDistribution]}%
                         </span>
                         <span className="text-[10px] text-gray-400">
@@ -518,7 +518,7 @@ const Family: React.FC = () => {
                     newDist.expenses = 100 - newDist.lifestyle - newDist.goals - newDist.reserve;
                     updateDistribution(newDist);
                   }}
-                  className="w-full py-2 text-[10px] font-bold text-primary-dark border border-gray-100 rounded-xl hover:bg-gray-50 transition-colors"
+                  className="w-full py-2 text-[10px] font-bold text-slate-900 border border-gray-100 rounded-xl hover:bg-gray-50 transition-colors"
                 >
                   Personalizar Distribuição
                 </button>
@@ -561,13 +561,13 @@ const Family: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Metas Ativas</p>
-                <h4 className="text-2xl font-black text-primary-dark">{goals.filter(g => g.status === "ativa").length}</h4>
+                <h4 className="text-2xl font-black text-slate-900">{goals.filter(g => g.status === "ativa").length}</h4>
                 <p className="text-[10px] text-gray-500 mt-1">Planejamento em curso</p>
               </div>
               <div className="bg-white p-6 rounded-3xl border border-gray-100 premium-shadow text-center">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Progresso Geral</p>
                 <div className="flex items-center justify-center gap-2">
-                  <h4 className="text-2xl font-black text-primary-dark">{financialAnalysis?.goalsProgress.toFixed(0)}%</h4>
+                  <h4 className="text-2xl font-black text-slate-900">{financialAnalysis?.goalsProgress.toFixed(0)}%</h4>
                   <div className="w-12 h-12">
                     <svg viewBox="0 0 36 36" className="w-full h-full">
                       <path className="text-gray-100" strokeDasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
@@ -576,22 +576,22 @@ const Family: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="bg-primary-lime/20 p-6 rounded-3xl border border-primary-lime/30 premium-shadow">
-                <p className="text-[10px] font-bold text-primary-dark uppercase tracking-widest mb-1">Total Acumulado</p>
-                <h4 className="text-2xl font-black text-primary-dark">
+              <div className="bg-emerald-50 p-6 rounded-3xl border border-primary-lime/30 premium-shadow">
+                <p className="text-[10px] font-bold text-slate-900 uppercase tracking-widest mb-1">Total Acumulado</p>
+                <h4 className="text-2xl font-black text-slate-900">
                   {formatCurrency(goals.reduce((acc, g) => acc + g.currentValue, 0))}
                 </h4>
-                <p className="text-[10px] text-primary-dark/60 mt-1">Soma de todas as metas</p>
+                <p className="text-[10px] text-slate-900/60 mt-1">Soma de todas as metas</p>
               </div>
             </div>
 
             {/* Lista de Metas */}
             <div className="space-y-4">
               <div className="flex items-center justify-between px-2">
-                <h3 className="text-lg font-bold text-primary-dark">Metas Compartilhadas</h3>
+                <h3 className="text-lg font-bold text-slate-900">Metas Compartilhadas</h3>
                 <button 
                   onClick={() => setIsAddingGoal(true)}
-                  className="text-xs font-bold text-primary-lime flex items-center gap-1 hover:underline"
+                  className="text-xs font-bold text-emerald-600 flex items-center gap-1 hover:underline"
                 >
                   <Plus size={14} /> Nova Meta
                 </button>
@@ -607,7 +607,7 @@ const Family: React.FC = () => {
                     >
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-bold text-primary-dark">{goal.name}</h4>
+                          <h4 className="font-bold text-slate-900">{goal.name}</h4>
                           <p className="text-xs text-gray-500">Prazo: {new Date(goal.deadline).toLocaleDateString()}</p>
                         </div>
                         <div className="flex gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
@@ -624,14 +624,14 @@ const Family: React.FC = () => {
 
                       <div className="space-y-2">
                         <div className="flex justify-between text-xs">
-                          <span className="font-bold text-primary-dark">{progress.toFixed(0)}%</span>
+                          <span className="font-bold text-slate-900">{progress.toFixed(0)}%</span>
                           <span className="text-gray-400">{formatCurrency(goal.currentValue)} / {formatCurrency(goal.targetValue)}</span>
                         </div>
                         <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
                           <motion.div 
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}
-                            className="h-full bg-primary-lime rounded-full"
+                            className="h-full bg-emerald-500 rounded-full"
                           />
                         </div>
                       </div>
@@ -643,10 +643,10 @@ const Family: React.FC = () => {
                             const member = family.find(m => m.id === memberId);
                             return (
                               <div key={memberId} className="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
-                                <div className="w-4 h-4 rounded-full bg-primary-lime flex items-center justify-center text-[8px] font-bold">
+                                <div className="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center text-[8px] font-bold">
                                   {member?.name.charAt(0)}
                                 </div>
-                                <span className="text-[10px] font-bold text-primary-dark">{formatCurrency(value)}</span>
+                                <span className="text-[10px] font-bold text-slate-900">{formatCurrency(value)}</span>
                               </div>
                             );
                           })}
@@ -661,17 +661,17 @@ const Family: React.FC = () => {
 
           <div className="space-y-6">
             {/* Planejamento de Aportes */}
-            <div className="bg-primary-dark rounded-4xl p-6 text-white">
+            <div className="bg-white rounded-4xl p-6 text-slate-900">
               <h3 className="text-sm font-bold mb-6 flex items-center gap-2">
-                <Clock size={16} className="text-primary-lime" />
+                <Clock size={16} className="text-emerald-600" />
                 Próximos Aportes
               </h3>
               <div className="space-y-4">
                 {goals.filter(g => g.status === "ativa").map(goal => (
-                  <div key={goal.id} className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                  <div key={goal.id} className="p-4 rounded-2xl bg-white/5 border border-gray-50 space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-xs font-bold">{goal.name}</span>
-                      <span className="text-[10px] text-primary-lime uppercase font-bold">Mensal</span>
+                      <span className="text-[10px] text-emerald-600 uppercase font-bold">Mensal</span>
                     </div>
                     {Object.entries(goal.plannedMonthlyContributions).map(([memberId, plan]) => {
                       const member = family.find(m => m.id === memberId);
@@ -685,7 +685,7 @@ const Family: React.FC = () => {
                     })}
                   </div>
                 ))}
-                <button className="w-full py-3 bg-primary-lime text-primary-dark rounded-xl font-bold text-xs hover:bg-primary-lime/90 transition-all">
+                <button className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition-all">
                   Executar Aportes do Mês
                 </button>
               </div>
@@ -723,12 +723,12 @@ function IncomeForm({ onClose, onSave, initialData, members }: { onClose: () => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
@@ -769,7 +769,7 @@ function IncomeForm({ onClose, onSave, initialData, members }: { onClose: () => 
               <input type="date" required value={receiveDate} onChange={e => setReceiveDate(e.target.value)} className="w-full rounded-xl border-none bg-gray-50 py-3 px-4 text-sm" />
             </div>
             <div className="flex items-center gap-3 pt-6">
-              <input type="checkbox" id="recurrent" checked={recurrent} onChange={e => setRecurrent(e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-primary-dark focus:ring-primary-dark" />
+              <input type="checkbox" id="recurrent" checked={recurrent} onChange={e => setRecurrent(e.target.checked)} className="w-5 h-5 rounded border-gray-300 text-slate-900 focus:ring-primary-dark" />
               <label htmlFor="recurrent" className="text-sm font-medium text-gray-700">Renda Recorrente</label>
             </div>
           </div>
@@ -779,7 +779,7 @@ function IncomeForm({ onClose, onSave, initialData, members }: { onClose: () => 
             <input type="text" value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-xl border-none bg-gray-50 py-3 px-4 text-sm" placeholder="Ex: Bônus trimestral" />
           </div>
 
-          <button type="submit" className="w-full rounded-2xl bg-primary-dark py-4 font-bold text-white shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Renda</button>
+          <button type="submit" className="w-full rounded-2xl bg-white py-4 font-bold text-slate-900 shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Renda</button>
         </form>
       </motion.div>
     </div>
@@ -822,12 +822,12 @@ function GoalForm({ onClose, onSave, initialData, members }: { onClose: () => vo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
@@ -864,19 +864,19 @@ function GoalForm({ onClose, onSave, initialData, members }: { onClose: () => vo
             {members.filter(m => m.income > 0).map(member => (
               <div key={member.id} className="p-4 rounded-2xl bg-gray-50 border border-gray-100 space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-primary-dark">{member.name}</span>
+                  <span className="text-xs font-bold text-slate-900">{member.name}</span>
                   <div className="flex bg-white rounded-lg p-0.5 border border-gray-100">
                     <button 
                       type="button"
                       onClick={() => updatePlannedContribution(member.id, plannedMonthlyContributions[member.id]?.value.toString() || "0", "fixed")}
-                      className={cn("px-2 py-1 rounded-md text-[8px] font-bold", plannedMonthlyContributions[member.id]?.type !== "percentage" ? "bg-primary-dark text-white" : "text-gray-400")}
+                      className={cn("px-2 py-1 rounded-md text-[8px] font-bold", plannedMonthlyContributions[member.id]?.type !== "percentage" ? "bg-white text-slate-900" : "text-gray-400")}
                     >
                       R$
                     </button>
                     <button 
                       type="button"
                       onClick={() => updatePlannedContribution(member.id, plannedMonthlyContributions[member.id]?.value.toString() || "0", "percentage")}
-                      className={cn("px-2 py-1 rounded-md text-[8px] font-bold", plannedMonthlyContributions[member.id]?.type === "percentage" ? "bg-primary-dark text-white" : "text-gray-400")}
+                      className={cn("px-2 py-1 rounded-md text-[8px] font-bold", plannedMonthlyContributions[member.id]?.type === "percentage" ? "bg-white text-slate-900" : "text-gray-400")}
                     >
                       %
                     </button>
@@ -886,14 +886,14 @@ function GoalForm({ onClose, onSave, initialData, members }: { onClose: () => vo
                   type="number" 
                   value={plannedMonthlyContributions[member.id]?.value || 0}
                   onChange={e => updatePlannedContribution(member.id, e.target.value, plannedMonthlyContributions[member.id]?.type || "fixed")}
-                  className="w-full bg-transparent border-none p-0 text-lg font-bold text-primary-dark focus:ring-0"
+                  className="w-full bg-transparent border-none p-0 text-lg font-bold text-slate-900 focus:ring-0"
                   placeholder="0"
                 />
               </div>
             ))}
           </div>
 
-          <button type="submit" className="w-full rounded-2xl bg-primary-dark py-4 font-bold text-white shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Meta</button>
+          <button type="submit" className="w-full rounded-2xl bg-white py-4 font-bold text-slate-900 shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Meta</button>
         </form>
       </motion.div>
     </div>
@@ -914,17 +914,17 @@ function SimulationModal({ onClose, family, analysis, financialAnalysis }: { onC
   const simulatedIndex = userIncome > 0 ? (simulatedCost / userIncome) * 100 : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <motion.div 
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="w-full max-w-3xl rounded-[40px] bg-white p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-3xl rounded-[40px] bg-white p-8 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-8">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-primary-lime flex items-center justify-center text-primary-dark">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white">
               <Target size={24} />
             </div>
             <div>
@@ -946,7 +946,7 @@ function SimulationModal({ onClose, family, analysis, financialAnalysis }: { onC
                   type="number" 
                   value={simulatedIncome}
                   onChange={e => setSimulatedIncome(e.target.value)}
-                  className="w-full bg-transparent border-none p-0 text-xl font-black text-primary-dark focus:ring-0"
+                  className="w-full bg-transparent border-none p-0 text-xl font-black text-slate-900 focus:ring-0"
                 />
               </div>
               <div className="pt-4 border-t border-gray-200">
@@ -986,24 +986,24 @@ function SimulationModal({ onClose, family, analysis, financialAnalysis }: { onC
           </div>
 
           <div className="space-y-6">
-            <div className="bg-primary-dark rounded-[32px] p-8 text-white relative overflow-hidden">
+            <div className="bg-white rounded-[32px] p-8 text-slate-900 relative overflow-hidden">
               <div className="relative z-10 space-y-6">
                 <div className="text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-primary-lime mb-2">Novo Índice de Dependência</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mb-2">Novo Índice de Dependência</p>
                   <h4 className={cn(
                     "text-5xl font-black",
-                    simulatedIndex > 60 ? "text-red-400" : simulatedIndex > 30 ? "text-orange-400" : "text-primary-lime"
+                    simulatedIndex > 60 ? "text-red-400" : simulatedIndex > 30 ? "text-orange-400" : "text-emerald-600"
                   )}>{simulatedIndex.toFixed(1)}%</h4>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/10">
+                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-50">
                   <div>
                     <p className="text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Nova Renda Total</p>
                     <p className="text-sm font-bold">{formatCurrency(totalSimIncome)}</p>
                   </div>
                   <div>
                     <p className="text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Novo Saldo Livre</p>
-                    <p className="text-sm font-bold text-primary-lime">{formatCurrency(totalSimIncome - (financialAnalysis?.totalIncome || 0) + (financialAnalysis?.totalIncome || 0) - simulatedCost - (totalSimIncome - userIncome - extra))}</p>
+                    <p className="text-sm font-bold text-emerald-600">{formatCurrency(totalSimIncome - (financialAnalysis?.totalIncome || 0) + (financialAnalysis?.totalIncome || 0) - simulatedCost - (totalSimIncome - userIncome - extra))}</p>
                   </div>
                 </div>
               </div>
@@ -1062,12 +1062,12 @@ function FamilyMemberForm({ onClose, onSave, initialData, members }: { onClose: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-4">
       <motion.div
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[40px] bg-white p-8 pb-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
@@ -1132,7 +1132,7 @@ function FamilyMemberForm({ onClose, onSave, initialData, members }: { onClose: 
             <input type="number" value={contributionPercentage} onChange={e => setContributionPercentage(e.target.value)} className="w-full rounded-xl border-none bg-gray-50 py-3 px-4 text-sm" placeholder="0" min="0" max="100" />
           </div>
 
-          <button type="submit" className="w-full rounded-2xl bg-primary-dark py-4 font-bold text-white shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Membro</button>
+          <button type="submit" className="w-full rounded-2xl bg-white py-4 font-bold text-slate-900 shadow-xl shadow-primary-dark/10 active:scale-95 transition-transform">Salvar Membro</button>
         </form>
       </motion.div>
     </div>
